@@ -23,6 +23,9 @@ final class Permisos
     public const USUARIOS = 'usuarios.gestionar';
     public const ROLES = 'roles.gestionar';
     public const CONTENIDO = 'contenido.gestionar';
+    public const PEDIDOS = 'pedidos.gestionar';
+    public const PEDIDOS_PROPIOS = 'pedidos.propios';
+    public const COMPRAS_CONFIG = 'compras.configurar';
 
     /**
      * Grupo → permiso → [etiqueta, explicación]. El orden es el de la pantalla de Roles.
@@ -40,6 +43,11 @@ final class Permisos
         'Artistas' => [
             self::ARTISTAS       => ['Gestionar artistas', 'Revisar y aprobar perfiles de artista.'],
             self::PERFIL_ARTISTA => ['Editar su propio perfil de artista', 'Solo para usuarios con perfil de artista.'],
+        ],
+        'Compras' => [
+            self::PEDIDOS         => ['Atender pedidos', 'Confirmar pagos y envíos. Recibe el aviso por correo de cada pedido nuevo.'],
+            self::PEDIDOS_PROPIOS => ['Ver sus propios pedidos', 'Los que hizo con su cuenta o con su correo verificado.'],
+            self::COMPRAS_CONFIG  => ['Configurar opciones de compra', 'Presentaciones, marcos, precios adicionales, países de envío e instrucciones de pago.'],
         ],
         'Solicitudes' => [
             self::SOLICITUDES_TODAS   => ['Atender todas las solicitudes', 'Recibe el aviso por correo de cada solicitud nueva.'],

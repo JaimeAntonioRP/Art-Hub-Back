@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Support\Checkout;
+
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreArtworkRequest;
 use App\Models\Artist;
@@ -25,6 +27,7 @@ class ArtworkController extends Controller
         $filters = $request->validate([
             'q' => 'nullable|string|max:100',
             'artist' => 'nullable|string|max:255',
+            'category' => 'nullable|string|max:80',
             'technique' => 'nullable|string|max:255',
             'availability' => ['nullable', Rule::in(Artwork::AVAILABILITIES)],
             'price_min' => 'nullable|numeric|min:0',
@@ -39,6 +42,7 @@ class ArtworkController extends Controller
                 ->orWhereLike('code', "%{$term}%")
                 ->orWhereHas('artist', fn (Builder $a) => $a->whereLike('name', "%{$term}%")->orWhereLike('artistic_name', "%{$term}%"))))
             ->when($filters['artist'] ?? null, fn (Builder $q, string $slug) => $q->whereHas('artist', fn (Builder $a) => $a->where('slug', $slug)))
+            ->when($filters['category'] ?? null, fn (Builder $q, string $slug) => $q->whereHas('artist.category', fn (Builder $c) => $c->where('slug', $slug)))
             ->when($filters['technique'] ?? null, fn (Builder $q, string $t) => $q->where('technique', $t))
             ->when($filters['availability'] ?? null, fn (Builder $q, string $a) => $q->where('availability', $a))
             // Las obras con «Consultar precio» no entran en un filtro de precio.
@@ -70,7 +74,7 @@ class ArtworkController extends Controller
     /** Ficha pública (§13). El admin conectado también puede previsualizar obras no publicadas. */
     public function show(int $id): JsonResponse
     {
-        $artwork = Artwork::with(['certificate', 'artist'])->findOrFail($id);
+        $artwork = Artwork::with(['certificate', 'artist.category'])->findOrFail($id);
 
         if ($artwork->status !== Artwork::STATUS_PUBLICADO && ! auth('sanctum')->user()?->isAdmin()) {
             abort(404);
@@ -101,6 +105,7 @@ class ArtworkController extends Controller
             'images' => $artwork->images->map(fn ($i) => $i->only(['id', 'kind', 'url', 'is_primary']))->values(),
             'artist' => $artwork->artist ? [
                 ...$artwork->artist->only(['name', 'artistic_name', 'slug', 'origin', 'specialty', 'photo_url']),
+                'category' => $artwork->artist->category?->toPublic(),
                 // Solo los perfiles aprobados tienen página pública.
                 'has_page' => $artwork->artist->status === Artist::STATUS_APROBADO,
             ] : null,
@@ -109,6 +114,8 @@ class ArtworkController extends Controller
             'ar_model_url' => $artwork->status === Artwork::STATUS_PUBLICADO && ArPlane::supports($artwork)
                 ? url("/api/artworks/{$artwork->id}/ar.glb?v=".ArPlane::cacheKey($artwork)) // la versión evita un modelo viejo en caché
                 : null,
+            // Compra con opciones (presentación, marco, envío); null si la obra no se compra directo.
+            'purchase' => Checkout::offer($artwork),
             'ar_qr_url' => $artwork->status === Artwork::STATUS_PUBLICADO
                 ? url("/api/artworks/{$artwork->id}/ar-qr.png")
                 : null,
@@ -171,6 +178,13 @@ class ArtworkController extends Controller
                 ->orderBy('name')
                 ->get(['id', 'name', 'slug'])
                 ->map(fn (Artist $a) => ['slug' => $a->slug, 'name' => $a->name, 'total' => $a->total])
+                ->all(),
+            // Categorías de artista con obras publicadas, en el orden del panel.
+            'categories' => \App\Models\ArtistCategory::query()
+                ->whereHas('artists.artworks', fn (Builder $q) => $q->published())
+                ->orderBy('sort')->orderBy('name')
+                ->get(['name', 'slug'])
+                ->map->toPublic()
                 ->all(),
             'techniques' => $published()->whereNotNull('technique')->distinct()->orderBy('technique')->pluck('technique')->all(),
             'price' => [

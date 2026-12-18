@@ -21,7 +21,7 @@ class Role extends Model
     /** Permisos con los que nacen los roles del sistema (los mismos accesos que tenían sus paneles). */
     public const DEFAULTS = [
         User::ROLE_ARTISTA   => [Permisos::OBRAS_PROPIAS, Permisos::PERFIL_ARTISTA],
-        User::ROLE_COMPRADOR => [Permisos::SOLICITUDES_PROPIAS],
+        User::ROLE_COMPRADOR => [Permisos::SOLICITUDES_PROPIAS, Permisos::PEDIDOS_PROPIOS],
     ];
 
     protected $fillable = ['name', 'label', 'permissions'];

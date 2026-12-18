@@ -31,7 +31,10 @@ class MiPerfil extends Page
 
     public static function canAccess(): bool
     {
-        return (bool) auth()->user()?->can(Permisos::PERFIL_ARTISTA);
+        $user = auth()->user();
+
+        // Quien gestiona artistas (el admin) no tiene «Mi perfil», salvo que también sea artista.
+        return (bool) ($user?->can(Permisos::PERFIL_ARTISTA) && ($user->artist || ! $user->can(Permisos::ARTISTAS)));
     }
 
     public ?array $data = [];

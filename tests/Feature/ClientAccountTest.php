@@ -90,7 +90,7 @@ class ClientAccountTest extends TestCase
         $client = User::factory()->create(['role' => User::ROLE_COMPRADOR]);
         $artist = User::factory()->create(['role' => User::ROLE_ARTISTA]);
 
-        $this->actingAs($client)->get('/panel')->assertRedirect(url('/panel/mis-solicitudes'));
+        $this->actingAs($client)->get('/panel')->assertRedirect(url('/panel/mis-pedidos'));
         $this->actingAs($client)->get('/panel/solicitudes')->assertForbidden();
         $this->actingAs($client)->get('/panel/obras')->assertForbidden();
         $this->actingAs($artist)->get('/panel/mis-solicitudes')->assertForbidden();

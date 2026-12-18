@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Artists\Schemas;
 
 use App\Filament\Schemas\ArtistProfileFields;
 use App\Models\Artist;
+use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Infolists\Components\TextEntry;
@@ -30,6 +31,12 @@ class ArtistForm
                             ->label('Cuenta')
                             ->placeholder('Sin cuenta (perfil cargado por ArtHub)')
                             ->hiddenOn('create'),
+                        Select::make('artist_category_id')
+                            ->label('Categoría')
+                            ->relationship('category', 'name', fn ($query) => $query->orderBy('sort'))
+                            ->placeholder('Sin categoría')
+                            ->helperText('Se edita en «Categorías de artistas».')
+                            ->preload(),
                         Toggle::make('featured')
                             ->label('Destacado en el sitio'),
                         TextInput::make('slug')

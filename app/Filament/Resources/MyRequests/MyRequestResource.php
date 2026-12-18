@@ -32,9 +32,12 @@ class MyRequestResource extends Resource
 
     protected static ?int $navigationSort = 5;
 
+    /** Quien atiende todas las solicitudes las ve en «Solicitudes»; esta pantalla es del comprador. */
     public static function canAccess(): bool
     {
-        return (bool) auth()->user()?->can(Permisos::SOLICITUDES_PROPIAS);
+        $user = auth()->user();
+
+        return (bool) ($user?->can(Permisos::SOLICITUDES_PROPIAS) && ! $user->can(Permisos::SOLICITUDES_TODAS));
     }
 
     public static function canCreate(): bool

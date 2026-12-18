@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\ArtworkController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\CertificateController;
 use App\Http\Controllers\Api\CommercialRequestController;
+use App\Http\Controllers\Api\OrderController;
 use App\Http\Controllers\Api\ContentController;
 use App\Http\Controllers\Api\SettingController;
 use App\Http\Controllers\Api\UploadController;
@@ -24,6 +25,8 @@ Route::get('/artworks/{id}', [ArtworkController::class, 'show']);
 Route::get('/artworks/{id}/ar.glb', [ArController::class, 'model'])->middleware('throttle:60,1');
 Route::get('/artworks/{id}/ar-qr.png', [ArController::class, 'qr'])->middleware('throttle:60,1');
 Route::post('/artworks/{id}/requests', [CommercialRequestController::class, 'store'])->middleware('throttle:requests');
+Route::post('/artworks/{id}/orders', [OrderController::class, 'store'])->middleware('throttle:requests');
+Route::get('/orders/{token}', [OrderController::class, 'show'])->middleware('throttle:60,1');
 
 Route::get('/artists', [ArtistController::class, 'index']);
 Route::get('/artists/{slug}', [ArtistController::class, 'show']);

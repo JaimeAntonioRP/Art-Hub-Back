@@ -20,7 +20,10 @@ class MyArtworksOverview extends StatsOverviewWidget
 
     public static function canView(): bool
     {
-        return (bool) auth()->user()?->can(Permisos::OBRAS_PROPIAS);
+        $user = auth()->user();
+
+        // Indicadores del artista: no en el escritorio de quien gestiona todas las obras, salvo que sea artista.
+        return (bool) ($user?->can(Permisos::OBRAS_PROPIAS) && ($user->artist || ! $user->can(Permisos::OBRAS_TODAS)));
     }
 
     protected function getStats(): array

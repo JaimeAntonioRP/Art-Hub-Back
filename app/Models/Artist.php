@@ -48,6 +48,7 @@ class Artist extends Model
 
     protected $fillable = [
         'user_id',
+        'artist_category_id',
         'name',
         'artistic_name',
         'slug',
@@ -87,6 +88,11 @@ class Artist extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    public function category(): BelongsTo
+    {
+        return $this->belongsTo(ArtistCategory::class, 'artist_category_id');
     }
 
     public function artworks(): HasMany

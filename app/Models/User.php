@@ -149,8 +149,8 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
     }
 
     /**
-     * Quien solo puede ver sus propias solicitudes (el comprador) confirma su correo antes
-     * de entrar al panel: las solicitudes se asocian también por correo. El equipo y los
+     * Quien solo puede ver sus propias solicitudes y pedidos (el comprador) confirma su correo
+     * antes de entrar al panel: también se le asocian por correo. El equipo y los
      * artistas no lo necesitan.
      */
     public function requiresEmailVerification(): bool
@@ -158,7 +158,7 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
         $role = $this->roleRecord;
 
         return $role !== null && ! $role->isAdmin()
-            && array_diff($role->permissions ?? [], [Permisos::SOLICITUDES_PROPIAS]) === [];
+            && array_diff($role->permissions ?? [], [Permisos::SOLICITUDES_PROPIAS, Permisos::PEDIDOS_PROPIOS]) === [];
     }
 
     /** Entra al panel quien está activo y tiene un rol con al menos un permiso. */

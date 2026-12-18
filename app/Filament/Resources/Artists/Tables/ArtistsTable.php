@@ -20,7 +20,7 @@ class ArtistsTable
     {
         return $table
             ->defaultSort('updated_at', 'desc')
-            ->modifyQueryUsing(fn ($query) => $query->with('user')->withCount('artworks'))
+            ->modifyQueryUsing(fn ($query) => $query->with(['user', 'category'])->withCount('artworks'))
             ->columns([
                 ImageColumn::make('photo')
                     ->label('')
@@ -41,6 +41,11 @@ class ArtistsTable
                     ->formatStateUsing(fn (string $state) => Artist::STATUS_LABELS[$state] ?? $state)
                     ->color(fn (string $state) => ArtistStatus::color($state))
                     ->sortable(),
+                TextColumn::make('category.name')
+                    ->label('Categoría')
+                    ->badge()
+                    ->color('gray')
+                    ->placeholder('Sin categoría'),
                 TextColumn::make('artworks_count')
                     ->label('Obras')
                     ->numeric()
@@ -58,6 +63,9 @@ class ArtistsTable
                 SelectFilter::make('status')
                     ->label('Estado')
                     ->options(Artist::STATUS_LABELS),
+                SelectFilter::make('artist_category_id')
+                    ->label('Categoría')
+                    ->relationship('category', 'name'),
             ])
             ->recordActions([
                 EditAction::make(),

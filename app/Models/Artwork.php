@@ -118,7 +118,7 @@ class Artwork extends Model
     ];
 
     // user_id hace falta para avisar al artista por correo (Artwork::transitionTo).
-    protected $with = ['artist:id,user_id,name,slug,origin', 'images'];
+    protected $with = ['artist:id,user_id,artist_category_id,name,slug,origin', 'artist.category', 'images'];
 
     protected $appends = ['artist_name', 'image_url', 'dimensions'];
 
@@ -264,6 +264,7 @@ class Artwork extends Model
             ...$this->only(['id', 'code', 'title', 'technique', 'year', 'year_circa', 'price', 'currency', 'show_price', 'availability', 'is_sample', 'model_3d_url']),
             'artist_name' => $this->artist_name,
             'artist_slug' => $this->artist?->slug,
+            'artist_category' => $this->artist?->category?->toPublic(),
             'image_url' => $this->image_url,
             'dimensions' => $this->dimensions,
         ];
