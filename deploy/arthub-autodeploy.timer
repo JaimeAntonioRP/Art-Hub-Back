@@ -1,0 +1,11 @@
+# Revisa GitHub cada minuto (ver deploy/autodeploy.sh).
+[Unit]
+Description=ArtHub: revisar main cada minuto
+
+[Timer]
+OnBootSec=2min
+OnUnitActiveSec=1min
+AccuracySec=10s
+
+[Install]
+WantedBy=timers.target

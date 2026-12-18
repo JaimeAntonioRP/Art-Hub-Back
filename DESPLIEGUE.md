@@ -228,13 +228,36 @@ Cuando todo funcione en el VPS:
 
 ## Actualizar después de un cambio en `main`
 
+**Es automático:** un push a `main` en cualquiera de los dos repos se publica solo en uno o dos minutos (en el front, más lo que tarde la compilación). Cada minuto el VPS revisa GitHub y, si hay un commit nuevo, corre el `deploy/deploy.sh` de ese repo: primero el backend, luego el front. No hacen falta llaves ni secretos en GitHub, porque los repos son públicos.
+
+Instalación, una sola vez, como root. Los archivos están en `deploy/` del repo del **backend**:
+
+```bash
+cd /var/www/arthub-back/deploy
+install -m 755 autodeploy.sh /usr/local/bin/arthub-autodeploy
+install -m 644 arthub-autodeploy.service arthub-autodeploy.timer /etc/systemd/system/
+systemctl daemon-reload
+systemctl enable --now arthub-autodeploy.timer
+```
+
+Si cambias `autodeploy.sh` o las unidades en el repo, repite esas líneas: el servidor usa la copia instalada, no la del repo.
+
+| Para | Comando (como root) |
+|---|---|
+| Ver qué desplegó y si falló | `journalctl -u arthub-autodeploy -n 100 --no-pager` |
+| Revisar ahora sin esperar el minuto | `systemctl start arthub-autodeploy` |
+| Pausar el despliegue automático | `systemctl stop arthub-autodeploy.timer` (`start` para reanudarlo) |
+
+- **Si un despliegue falla,** no se reintenta en bucle: se vuelve a intentar con el siguiente push. Si falla el backend, el front de ese mismo minuto no se despliega. Si el fallo fue en las migraciones, el backend queda en mantenimiento: corrige y vuelve a hacer push, o sácalo con `php artisan up`.
+- **El último commit intentado** de cada repo se guarda en `/home/deploy/.arthub-autodeploy/`.
+
+A mano, como antes (si hay cambios en los dos repos, primero el backend):
+
 ```bash
 ssh deploy@IP_DEL_VPS
 cd /var/www/arthub-back  && ./deploy/deploy.sh    # migraciones y cachés, sin seeder
 cd /var/www/arthub-front && ./deploy/deploy.sh    # compila y reinicia con PM2
 ```
-
-Si hay cambios en los dos repos, actualiza primero el backend.
 
 ## Respaldos (recomendado)
 

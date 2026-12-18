@@ -1,0 +1,13 @@
+# Despliegue automático de ArtHub (ver deploy/autodeploy.sh y DESPLIEGUE.md).
+[Unit]
+Description=ArtHub: despliega lo nuevo de main
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=deploy
+Group=deploy
+ExecStart=/usr/local/bin/arthub-autodeploy
+# Un build del front con npm ci puede tardar varios minutos.
+TimeoutStartSec=30min
