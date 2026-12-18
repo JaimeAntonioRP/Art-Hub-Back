@@ -13,9 +13,9 @@ use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 /**
- * Login único (§5): una sola página para todos los roles. Cada usuario sigue a su lugar:
- * el admin a /admin, el artista a /artista y el comprador al sitio público.
- * Los paneles de Filament no tienen login propio: mandan aquí a quien no inició sesión.
+ * Login único (§5): una sola página para todos los roles. Todos entran al panel único
+ * (/panel), que muestra a cada uno lo que permite su rol. El panel no tiene login propio:
+ * manda aquí a quien no inició sesión.
  */
 class LoginController extends Controller
 {

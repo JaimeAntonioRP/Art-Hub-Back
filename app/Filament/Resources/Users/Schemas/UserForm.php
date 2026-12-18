@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Users\Schemas;
 
+use App\Models\Role;
 use App\Models\User;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
@@ -27,10 +28,11 @@ class UserForm
                     ->maxLength(255),
                 Select::make('role')
                     ->label('Rol')
-                    ->options(User::ROLE_LABELS)
+                    ->options(fn () => Role::options())
+                    ->helperText('Los permisos de cada rol se editan en «Roles».')
                     ->required()
                     ->default(User::ROLE_COMPRADOR)
-                    // Nadie se quita a sí mismo el rol de administrador.
+                    // Nadie se cambia a sí mismo el rol (no puede quitarse el acceso por error).
                     ->disabled(fn (?User $record) => $record?->is(auth()->user())),
                 Toggle::make('is_active')
                     ->label('Cuenta activa')

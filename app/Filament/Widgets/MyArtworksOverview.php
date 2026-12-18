@@ -1,9 +1,10 @@
 <?php
 
-namespace App\Filament\Artista\Widgets;
+namespace App\Filament\Widgets;
 
-use App\Filament\Artista\Pages\MiPerfil;
-use App\Filament\Artista\Resources\Artworks\ArtworkResource;
+use App\Support\Permisos;
+use App\Filament\Pages\MiPerfil;
+use App\Filament\Resources\Artworks\ArtworkResource;
 use App\Models\Artist;
 use App\Models\Artwork;
 use Filament\Widgets\StatsOverviewWidget;
@@ -16,6 +17,11 @@ class MyArtworksOverview extends StatsOverviewWidget
     protected static bool $isLazy = false;
 
     protected static ?int $sort = 1;
+
+    public static function canView(): bool
+    {
+        return (bool) auth()->user()?->can(Permisos::OBRAS_PROPIAS);
+    }
 
     protected function getStats(): array
     {

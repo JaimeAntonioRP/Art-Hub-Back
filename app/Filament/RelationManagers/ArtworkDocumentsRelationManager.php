@@ -2,6 +2,7 @@
 
 namespace App\Filament\RelationManagers;
 
+use App\Support\Permisos;
 use App\Models\Document;
 use App\Models\DocumentVersion;
 use App\Support\Disks;
@@ -157,7 +158,7 @@ class ArtworkDocumentsRelationManager extends RelationManager
                     ->label('Comprobar integridad')
                     ->icon(Heroicon::OutlinedShieldCheck)
                     ->color('gray')
-                    ->visible(fn () => auth()->user()?->isAdmin())
+                    ->visible(fn () => auth()->user()?->can(Permisos::OBRAS_REVISAR))
                     ->requiresConfirmation()
                     ->modalHeading('Comprobar la integridad del expediente')
                     ->modalDescription('Se vuelve a calcular la huella de cada versión guardada y se compara con la registrada al subirla.')
@@ -226,7 +227,7 @@ class ArtworkDocumentsRelationManager extends RelationManager
                     ]))
                     ->modalSubmitAction(false)
                     ->modalCancelActionLabel('Cerrar')
-                    ->extraModalFooterActions(fn (Document $record) => auth()->user()?->isAdmin() ? [
+                    ->extraModalFooterActions(fn (Document $record) => auth()->user()?->can(Permisos::OBRAS_REVISAR) ? [
                         Action::make('verifyVersions')
                             ->label('Comprobar integridad')
                             ->icon(Heroicon::OutlinedShieldCheck)

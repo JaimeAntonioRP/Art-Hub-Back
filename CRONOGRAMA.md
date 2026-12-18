@@ -75,17 +75,17 @@ php artisan storage:link
 php artisan serve --port=8001
 ```
 
-- **Login único:** `http://127.0.0.1:8001/ingresar` (o `/login` en el sitio, que redirige ahí). Cada rol sigue a su lugar: el admin a `/admin`, el artista a `/artista` y el comprador al sitio. Los paneles ya no tienen login propio, y al cerrar sesión se vuelve a `/ingresar`. Si alguien abre un enlace de un correo sin sesión, después de ingresar vuelve a ese enlace, siempre que sea de su propio panel.
+- **Login único:** `http://127.0.0.1:8001/ingresar` (o `/login` en el sitio, que redirige ahí). Todos entran al **panel único** `/panel`, que muestra a cada uno lo que permiten los permisos de su rol. Los roles y sus permisos se editan en el panel, en **Roles** (catálogo de permisos en `app/Support/Permisos.php`). Las direcciones viejas `/admin`, `/artista` y `/mi-cuenta` redirigen a `/panel`. El panel no tiene login propio, y al cerrar sesión se vuelve a `/ingresar`. Si alguien abre un enlace de un correo sin sesión, después de ingresar vuelve a ese enlace, siempre que su rol pueda abrir esa pantalla.
 - **Cuentas de demostración** (solo con `APP_ENV=local`; las crea `php artisan migrate --seed` o `php artisan db:seed --class=DemoAccountsSeeder`). La contraseña de las tres es `DEMO_PASSWORD`, por defecto `arthub-demo`:
 
   | Correo | Rol | Entra en |
   |---|---|---|
-  | `admin@arthub.test` | Administrador | `/admin` |
-  | `artista@arthub.test` | Artista (administra la colección de Augusto Garcia Peñalva) | `/artista` |
-  | `comprador@arthub.test` | Comprador | sitio público |
+  | `admin@arthub.test` | Administrador | `/panel`: todo |
+  | `artista@arthub.test` | Artista (administra la colección de Augusto Garcia Peñalva) | `/panel`: sus obras y su perfil |
+  | `comprador@arthub.test` | Comprador | `/panel`: sus solicitudes |
 
   En producción no se crean nunca. Ahí el administrador inicial es `ADMIN_EMAIL` con `ADMIN_PASSWORD`.
-- Tests: `php vendor/bin/phpunit`. Deben salir **104 tests en verde** (tardan unos 20 s por la generación de PDF). `phpunit.xml` fuerza SQLite en memoria, así que nunca toca tu base de datos.
+- Tests: `php vendor/bin/phpunit`. Deben salir **124 tests en verde** (tardan unos 20 s por la generación de PDF). `phpunit.xml` fuerza SQLite en memoria, así que nunca toca tu base de datos.
 
 ### Frontend (Art-Hub-Front)
 

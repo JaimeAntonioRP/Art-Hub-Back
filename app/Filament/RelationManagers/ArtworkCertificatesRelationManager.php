@@ -2,6 +2,7 @@
 
 namespace App\Filament\RelationManagers;
 
+use App\Support\Permisos;
 use App\Models\Artwork;
 use App\Models\Certificate;
 use Filament\Actions\Action;
@@ -32,9 +33,9 @@ class ArtworkCertificatesRelationManager extends RelationManager
         return true; // los certificados no se editan: se emiten, se reemplazan o se anulan
     }
 
-    private static function isAdmin(): bool
+    private static function managesCertificates(): bool
     {
-        return (bool) auth()->user()?->isAdmin();
+        return (bool) auth()->user()?->can(Permisos::CERTIFICADOS);
     }
 
     public function table(Table $table): Table
@@ -86,7 +87,7 @@ class ArtworkCertificatesRelationManager extends RelationManager
                 Action::make('issue')
                     ->label(fn () => $this->hasVigente() ? 'Reemitir certificado' : 'Emitir certificado')
                     ->icon(Heroicon::OutlinedDocumentCheck)
-                    ->visible(fn () => self::isAdmin())
+                    ->visible(fn () => self::managesCertificates())
                     ->disabled(fn () => ! $this->canIssue())
                     ->tooltip(fn () => $this->canIssue() ? null : ($this->getOwnerRecord()->is_sample
                         ? 'Las obras de muestra de dominio público no se certifican.'
@@ -126,7 +127,7 @@ class ArtworkCertificatesRelationManager extends RelationManager
                     ->label('Anular')
                     ->icon(Heroicon::OutlinedNoSymbol)
                     ->color('danger')
-                    ->visible(fn (Certificate $record) => self::isAdmin() && $record->isVigente())
+                    ->visible(fn (Certificate $record) => self::managesCertificates() && $record->isVigente())
                     ->modalHeading(fn (Certificate $record) => "Anular el certificado {$record->number}")
                     ->modalDescription('El portal mostrará el certificado como anulado, con este motivo. No se puede deshacer; para volver a certificar la obra, emite uno nuevo.')
                     ->modalSubmitActionLabel('Anular certificado')
@@ -143,7 +144,7 @@ class ArtworkCertificatesRelationManager extends RelationManager
                     }),
             ])
             ->emptyStateHeading('Sin certificado')
-            ->emptyStateDescription(fn () => self::isAdmin()
+            ->emptyStateDescription(fn () => self::managesCertificates()
                 ? 'Cuando la obra esté aprobada o publicada, emite su certificado con QR.'
                 : 'ArtHub emite el certificado después de aprobar la obra.');
     }

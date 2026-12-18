@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Support\Permisos;
+
 use App\Notifications\ArtworkReviewed;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
@@ -274,7 +276,7 @@ class Artwork extends Model
 
     public function canTransitionTo(string $status, User $by): bool
     {
-        $map = $by->isAdmin() ? self::ADMIN_TRANSITIONS : self::ARTIST_TRANSITIONS;
+        $map = $by->can(Permisos::OBRAS_REVISAR) ? self::ADMIN_TRANSITIONS : self::ARTIST_TRANSITIONS;
 
         return in_array($status, $map[$this->status] ?? [], true);
     }
@@ -321,7 +323,7 @@ class Artwork extends Model
             }
         });
 
-        if ($by->isAdmin() && $this->artist?->user && ! $this->artist->user->is($by)) {
+        if ($by->can(Permisos::OBRAS_REVISAR) && $this->artist?->user && ! $this->artist->user->is($by)) {
             $this->artist->user->notify(new ArtworkReviewed($this, $note ?: null));
         }
     }

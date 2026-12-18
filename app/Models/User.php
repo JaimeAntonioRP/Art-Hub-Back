@@ -4,8 +4,12 @@ namespace App\Models;
 
 use Filament\Models\Contracts\FilamentUser;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
+use App\Support\Permisos;
 use Filament\Panel;
+use Filament\Resources\Pages\Page as ResourcePage;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -25,13 +29,6 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
         'admin'     => 'Administrador',
         'artista'   => 'Artista',
         'comprador' => 'Comprador',
-    ];
-
-    /** Cada panel de Filament y el rol que puede entrar en él. */
-    private const PANEL_ROLES = [
-        'admin'   => self::ROLE_ADMIN,
-        'artista' => self::ROLE_ARTISTA,
-        'cliente' => self::ROLE_COMPRADOR, // «Mi cuenta»: sus solicitudes
     ];
 
     protected $fillable = [
@@ -76,39 +73,99 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
         return $this->hasOne(Artist::class);
     }
 
+    /** Rol con sus permisos (users.role = roles.name). */
+    public function roleRecord(): BelongsTo
+    {
+        return $this->belongsTo(Role::class, 'role', 'name');
+    }
+
+    /** El rol «admin»: tiene todos los permisos y lo usan también las rutas de la API. */
     public function isAdmin(): bool
     {
         return $this->role === self::ROLE_ADMIN;
     }
 
-    /** Adónde va cada rol al iniciar sesión en el login único. */
+    /**
+     * ¿Tiene este permiso del catálogo (App\Support\Permisos)? Una cuenta desactivada no
+     * tiene ninguno. Se usa a través de $user->can('obras.revisar') (ver AppServiceProvider).
+     */
+    public function hasPermission(string $permiso): bool
+    {
+        if (! $this->is_active) {
+            return false;
+        }
+
+        // Si cambió el rol, se vuelve a leer el registro.
+        if ($this->relationLoaded('roleRecord') && $this->getRelation('roleRecord')?->name !== $this->role) {
+            $this->unsetRelation('roleRecord');
+        }
+
+        return (bool) $this->roleRecord?->allows($permiso);
+    }
+
+    /** Usuarios activos cuyo rol tiene el permiso (por ejemplo, para avisos por correo). */
+    public function scopeWithPermission(Builder $query, string $permiso): Builder
+    {
+        $roles = Role::all()->filter(fn (Role $role) => $role->allows($permiso))->pluck('name');
+
+        return $query->where('is_active', true)->whereIn('role', $roles);
+    }
+
+    /** Adónde va al iniciar sesión en el login único: todos al panel único. */
     public function homeUrl(): string
     {
-        return match ($this->role) {
-            self::ROLE_ADMIN   => url('/admin'),
-            self::ROLE_ARTISTA => url('/artista'),
-            default            => url('/mi-cuenta'),
-        };
+        return url('/panel');
     }
 
     /**
      * ¿Puede ir a esta ruta del backend después de iniciar sesión? Sirve para respetar
-     * el enlace al que iba (por ejemplo, el de un correo) sin mandarlo a un panel ajeno.
+     * el enlace al que iba (por ejemplo, el de un correo) sin mandarlo a un lugar ajeno.
      */
     public function mayVisitPath(string $path): bool
     {
-        $allowed = match ($this->role) {
-            self::ROLE_ADMIN   => 'admin|expediente',
-            self::ROLE_ARTISTA => 'artista|expediente',
-            self::ROLE_COMPRADOR => 'mi-cuenta',
-            default            => null,
-        };
+        $path = '/'.ltrim($path, '/');
 
-        return $allowed && preg_match('#^/('.$allowed.')(/|$)#', '/'.ltrim($path, '/')) === 1;
+        if (preg_match('#^/expediente(/|$)#', $path)) {
+            return $this->can(Permisos::OBRAS_TODAS) || $this->can(Permisos::OBRAS_PROPIAS);
+        }
+
+        if (preg_match('#^/panel(/|$)#', $path) !== 1 || ! $this->canAccessPanel(filament()->getPanel('panel'))) {
+            return false;
+        }
+
+        // Dentro del panel, solo pantallas que su rol puede abrir (si no, va a su escritorio).
+        try {
+            $action = app('router')->getRoutes()->match(request()->create($path))->getActionName();
+            $page = strtok($action, '@');
+
+            if (is_subclass_of($page, ResourcePage::class)) {
+                return $page::getResource()::canAccess();
+            }
+
+            return ! method_exists($page, 'canAccess') || $page::canAccess();
+        } catch (\Throwable) {
+            return false;
+        }
     }
 
+    /**
+     * Quien solo puede ver sus propias solicitudes (el comprador) confirma su correo antes
+     * de entrar al panel: las solicitudes se asocian también por correo. El equipo y los
+     * artistas no lo necesitan.
+     */
+    public function requiresEmailVerification(): bool
+    {
+        $role = $this->roleRecord;
+
+        return $role !== null && ! $role->isAdmin()
+            && array_diff($role->permissions ?? [], [Permisos::SOLICITUDES_PROPIAS]) === [];
+    }
+
+    /** Entra al panel quien está activo y tiene un rol con al menos un permiso. */
     public function canAccessPanel(Panel $panel): bool
     {
-        return $this->is_active && (self::PANEL_ROLES[$panel->getId()] ?? null) === $this->role;
+        $role = $this->roleRecord;
+
+        return $this->is_active && $role !== null && ($role->isAdmin() || $role->permissions !== []);
     }
 }

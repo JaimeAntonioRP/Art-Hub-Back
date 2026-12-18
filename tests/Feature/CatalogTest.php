@@ -188,14 +188,14 @@ class CatalogTest extends TestCase
     public function test_admin_manages_requests_in_the_panel(): void
     {
         $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
-        Filament::setCurrentPanel('admin');
+        Filament::setCurrentPanel('panel');
         $artwork = $this->published($this->artist('Ana Mamani'), ['title' => 'Apu dorado']);
         $new = $artwork->commercialRequests()->create($this->requestPayload());
         $done = $artwork->commercialRequests()->create([...$this->requestPayload(['name' => 'Pedro']), 'status' => 'confirmada']);
 
-        $this->actingAs($admin)->get('/admin/solicitudes')->assertOk()->assertSee('Apu dorado');
-        $this->actingAs($admin)->get("/admin/solicitudes/{$new->id}/edit")->assertOk()->assertSee('lucia@example.com');
-        $this->actingAs($admin)->get('/admin/solicitudes/create')->assertNotFound();
+        $this->actingAs($admin)->get('/panel/solicitudes')->assertOk()->assertSee('Apu dorado');
+        $this->actingAs($admin)->get("/panel/solicitudes/{$new->id}/edit")->assertOk()->assertSee('lucia@example.com');
+        $this->actingAs($admin)->get('/panel/solicitudes/create')->assertNotFound();
 
         Livewire::actingAs($admin)->test(ListCommercialRequests::class)
             ->filterTable('status', 'nueva')
@@ -212,6 +212,6 @@ class CatalogTest extends TestCase
         $this->assertSame('Lucía Quispe', $new->fresh()->name); // los datos del interesado no se tocan
 
         $buyer = User::factory()->create(['role' => User::ROLE_COMPRADOR]);
-        $this->actingAs($buyer)->get('/admin/solicitudes')->assertForbidden();
+        $this->actingAs($buyer)->get('/panel/solicitudes')->assertForbidden();
     }
 }

@@ -2,8 +2,8 @@
 
 namespace Tests\Feature;
 
-use App\Filament\Artista\Resources\Artworks\Pages\EditArtwork as ArtistEditArtwork;
-use App\Filament\Artista\Resources\Artworks\Pages\ViewArtwork;
+use App\Filament\Resources\Artworks\Pages\EditArtwork as ArtistEditArtwork;
+use App\Filament\Resources\Artworks\Pages\ViewArtwork;
 use App\Filament\RelationManagers\ArtworkImagesRelationManager;
 use App\Filament\Resources\Artworks\Pages\EditArtwork as AdminEditArtwork;
 use App\Models\Artist;
@@ -53,13 +53,13 @@ class ArtworkReviewTest extends TestCase
 
     private function asArtist(): void
     {
-        Filament::setCurrentPanel('artista');
+        Filament::setCurrentPanel('panel');
         $this->actingAs($this->artistUser);
     }
 
     private function asAdmin(): void
     {
-        Filament::setCurrentPanel('admin');
+        Filament::setCurrentPanel('panel');
         $this->actingAs($this->admin);
     }
 
@@ -71,12 +71,12 @@ class ArtworkReviewTest extends TestCase
         Livewire::test(ArtistEditArtwork::class, ['record' => $artwork->getKey()])
             ->callAction('submitForReview')
             ->assertNotified('Obra enviada a revisión')
-            ->assertRedirect("/artista/obras/{$artwork->id}");
+            ->assertRedirect("/panel/obras/{$artwork->id}");
 
         $this->assertSame('en_revision', $artwork->fresh()->status);
         $this->assertFalse($this->artistUser->can('update', $artwork->fresh()));
-        $this->get("/artista/obras/{$artwork->id}/edit")->assertForbidden();
-        $this->get("/artista/obras/{$artwork->id}")->assertOk();
+        $this->get("/panel/obras/{$artwork->id}/edit")->assertForbidden();
+        $this->get("/panel/obras/{$artwork->id}")->assertOk();
         // Al artista no le llega correo de su propio envío.
         Notification::assertNothingSent();
     }
@@ -200,7 +200,7 @@ class ArtworkReviewTest extends TestCase
         $artwork->transitionTo(Artwork::STATUS_OBSERVADO, $this->admin, 'Falta la firma.');
         $this->asAdmin();
 
-        $this->get("/admin/obras/{$artwork->id}/edit")->assertOk()->assertSee('Historial')->assertSee('Observaciones');
+        $this->get("/panel/obras/{$artwork->id}/edit")->assertOk()->assertSee('Historial')->assertSee('Observaciones');
     }
 
     public function test_dashboards_show_the_review_queue_and_the_artist_counters(): void
@@ -210,9 +210,9 @@ class ArtworkReviewTest extends TestCase
         $observed->transitionTo(Artwork::STATUS_OBSERVADO, $this->admin, 'Revisa las medidas.');
 
         $this->asAdmin();
-        $this->get('/admin')->assertOk()->assertSee('Obras por revisar')->assertSee('Por revisar');
+        $this->get('/panel')->assertOk()->assertSee('Obras por revisar')->assertSee('Por revisar');
 
         $this->asArtist();
-        $this->get('/artista')->assertOk()->assertSee('Con observaciones')->assertSee('Revisa las medidas.');
+        $this->get('/panel')->assertOk()->assertSee('Con observaciones')->assertSee('Revisa las medidas.');
     }
 }

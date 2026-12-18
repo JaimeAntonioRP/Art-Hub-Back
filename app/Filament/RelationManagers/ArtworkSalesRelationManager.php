@@ -2,6 +2,7 @@
 
 namespace App\Filament\RelationManagers;
 
+use App\Support\Permisos;
 use App\Filament\Schemas\SaleFields;
 use App\Models\Artwork;
 use App\Models\Sale;
@@ -29,7 +30,7 @@ class ArtworkSalesRelationManager extends RelationManager
 
     public static function canViewForRecord(Model $ownerRecord, string $pageClass): bool
     {
-        return (bool) auth()->user()?->isAdmin();
+        return (bool) auth()->user()?->can(Permisos::VENTAS);
     }
 
     public function isReadOnly(): bool

@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\CommercialRequests;
 
+use App\Support\Permisos;
 use App\Filament\Resources\Artworks\ArtworkResource;
 use App\Filament\Resources\CommercialRequests\Pages\EditCommercialRequest;
 use App\Filament\Resources\CommercialRequests\Pages\ListCommercialRequests;
@@ -27,6 +28,12 @@ class CommercialRequestResource extends Resource
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedInboxArrowDown;
 
     protected static ?string $slug = 'solicitudes';
+
+    /** El listado de todas: quien solo ve las suyas usa «Mis solicitudes». */
+    public static function canAccess(): bool
+    {
+        return (bool) auth()->user()?->can(Permisos::SOLICITUDES_TODAS);
+    }
 
     protected static ?string $modelLabel = 'solicitud';
 

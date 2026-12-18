@@ -99,7 +99,7 @@ class SiteContentTest extends TestCase
     public function test_admin_edits_site_settings_and_uploads_a_logo(): void
     {
         $this->seed(SiteContentSeeder::class);
-        Filament::setCurrentPanel('admin');
+        Filament::setCurrentPanel('panel');
         $this->actingAs(User::factory()->create(['role' => User::ROLE_ADMIN]));
 
         Livewire::test(SiteSettings::class)
@@ -123,11 +123,11 @@ class SiteContentTest extends TestCase
     public function test_admin_panel_lists_and_edits_pages(): void
     {
         $this->seed(SiteContentSeeder::class);
-        Filament::setCurrentPanel('admin');
+        Filament::setCurrentPanel('panel');
         $this->actingAs(User::factory()->create(['role' => User::ROLE_ADMIN]));
 
-        $this->get('/admin/paginas')->assertOk()->assertSee('Cómo funciona');
-        $this->get('/admin/ajustes-del-sitio')->assertOk();
+        $this->get('/panel/paginas')->assertOk()->assertSee('Cómo funciona');
+        $this->get('/panel/ajustes-del-sitio')->assertOk();
 
         $page = Page::firstWhere('slug', 'nosotros');
         Livewire::test(EditPage::class, ['record' => $page->getKey()])

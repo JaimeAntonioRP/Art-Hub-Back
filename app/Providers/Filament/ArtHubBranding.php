@@ -6,7 +6,7 @@ use Filament\Panel;
 use Filament\Support\Colors\Color;
 
 /**
- * Marca común de los paneles: sobrios para trabajar. Fondo blanco, texto negro
+ * Marca del panel: sobrios para trabajar. Fondo blanco, texto negro
  * y botones en gris oscuro; el color queda solo para los estados (insignias,
  * avisos y acciones de riesgo), con los tonos de la marca.
  */
@@ -27,7 +27,7 @@ final class ArtHubBranding
                 'warning' => Color::hex('#C27E2C'), // ocre
                 'danger'  => Color::hex('#B8653B'), // terracota
             ])
-            // Sin login propio: los dos paneles usan el login único de /ingresar (ruta «login»),
+            // Sin login propio: el panel usa el login único de /ingresar (ruta «login»),
             // y la recuperación de contraseña es la del sitio público.
             ->profile();
     }

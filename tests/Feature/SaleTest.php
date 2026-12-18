@@ -2,7 +2,7 @@
 
 namespace Tests\Feature;
 
-use App\Filament\Artista\Resources\Artworks\Pages\EditArtwork as ArtistEditArtwork;
+use App\Filament\Resources\Artworks\Pages\EditArtwork as ArtistEditArtwork;
 use App\Filament\RelationManagers\ArtworkOwnershipsRelationManager;
 use App\Filament\RelationManagers\ArtworkSalesRelationManager;
 use App\Filament\Resources\Artworks\Pages\EditArtwork as AdminEditArtwork;
@@ -153,7 +153,7 @@ class SaleTest extends TestCase
 
     public function test_admin_registers_a_sale_from_the_artwork(): void
     {
-        Filament::setCurrentPanel('admin');
+        Filament::setCurrentPanel('panel');
         $this->actingAs($this->admin);
         $manager = fn () => Livewire::test(ArtworkSalesRelationManager::class, ['ownerRecord' => $this->artwork, 'pageClass' => AdminEditArtwork::class]);
 
@@ -180,12 +180,12 @@ class SaleTest extends TestCase
         Livewire::test(ListSales::class)
             ->filterTable('cancelled_at', true)
             ->assertCanSeeTableRecords([$sale]);
-        $this->get('/admin/ventas')->assertOk();
+        $this->get('/panel/ventas')->assertOk();
     }
 
     public function test_a_confirmed_request_becomes_a_sale_with_its_data(): void
     {
-        Filament::setCurrentPanel('admin');
+        Filament::setCurrentPanel('panel');
         $this->actingAs($this->admin);
         $request = $this->artwork->commercialRequests()->create([
             'name' => 'Lucía Quispe', 'email' => 'lucia@example.com', 'phone' => '999', 'type' => 'intencion_compra',
@@ -209,11 +209,11 @@ class SaleTest extends TestCase
         $artistUser = User::factory()->create(['role' => User::ROLE_ARTISTA]);
         $this->artwork->artist->update(['user_id' => $artistUser->id]);
 
-        Filament::setCurrentPanel('artista');
+        Filament::setCurrentPanel('panel');
         $this->actingAs($artistUser);
 
         $this->assertFalse(ArtworkSalesRelationManager::canViewForRecord($this->artwork, ArtistEditArtwork::class));
         $this->assertFalse(ArtworkOwnershipsRelationManager::canViewForRecord($this->artwork, ArtistEditArtwork::class));
-        $this->actingAs($artistUser)->get('/admin/ventas')->assertForbidden();
+        $this->actingAs($artistUser)->get('/panel/ventas')->assertForbidden();
     }
 }

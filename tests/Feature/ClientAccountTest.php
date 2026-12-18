@@ -2,7 +2,7 @@
 
 namespace Tests\Feature;
 
-use App\Filament\Cliente\Resources\MyRequests\Pages\ListMyRequests;
+use App\Filament\Resources\MyRequests\Pages\ListMyRequests;
 use App\Models\Artist;
 use App\Models\Artwork;
 use App\Models\User;
@@ -45,7 +45,7 @@ class ClientAccountTest extends TestCase
 
         $client = User::where('email', 'lucia@example.com')->sole();
         Notification::assertSentTo($client, VerifyClientEmail::class, function (VerifyClientEmail $n) use ($client) {
-            return str_contains($n->toMail($client)->actionUrl, '/mi-cuenta/email-verification/verify/');
+            return str_contains($n->toMail($client)->actionUrl, '/panel/email-verification/verify/');
         });
         Notification::assertNotSentTo(User::where('email', 'rosa@example.com')->sole(), VerifyClientEmail::class);
     }
@@ -54,13 +54,13 @@ class ClientAccountTest extends TestCase
     {
         $client = User::factory()->unverified()->create(['role' => User::ROLE_COMPRADOR, 'email' => 'lucia@example.com']);
 
-        $this->post('/ingresar', ['email' => 'lucia@example.com', 'password' => 'password'])->assertRedirect(url('/mi-cuenta'));
-        $this->get('/mi-cuenta/solicitudes')->assertRedirect(url('/mi-cuenta/email-verification/prompt'));
+        $this->post('/ingresar', ['email' => 'lucia@example.com', 'password' => 'password'])->assertRedirect(url('/panel'));
+        $this->get('/panel/mis-solicitudes')->assertRedirect(url('/panel/email-verification/prompt'));
 
-        $link = Filament::getPanel('cliente')->getVerifyEmailUrl($client);
+        $link = Filament::getPanel('panel')->getVerifyEmailUrl($client);
         $this->get($link)->assertRedirect();
         $this->assertTrue($client->fresh()->hasVerifiedEmail());
-        $this->get('/mi-cuenta/solicitudes')->assertOk();
+        $this->get('/panel/mis-solicitudes')->assertOk();
     }
 
     public function test_client_sees_only_their_own_requests_without_internal_notes(): void
@@ -70,7 +70,7 @@ class ClientAccountTest extends TestCase
         $linked = $this->request($this->artwork('Niebla'), ['email' => 'otra@example.com', 'user_id' => $client->id]);
         $others = $this->request($this->artwork('Mercado'), ['email' => 'pedro@example.com']);
 
-        Filament::setCurrentPanel('cliente');
+        Filament::setCurrentPanel('panel');
         $this->actingAs($client);
 
         Livewire::test(ListMyRequests::class)
@@ -85,13 +85,14 @@ class ClientAccountTest extends TestCase
             ->assertCanNotSeeTableRecords([$mine, $others]);
     }
 
-    public function test_each_role_stays_in_its_panel(): void
+    public function test_each_role_sees_only_what_its_permissions_allow(): void
     {
         $client = User::factory()->create(['role' => User::ROLE_COMPRADOR]);
         $artist = User::factory()->create(['role' => User::ROLE_ARTISTA]);
 
-        $this->actingAs($client)->get('/admin')->assertForbidden();
-        $this->actingAs($client)->get('/artista')->assertForbidden();
-        $this->actingAs($artist)->get('/mi-cuenta/solicitudes')->assertForbidden();
+        $this->actingAs($client)->get('/panel')->assertRedirect(url('/panel/mis-solicitudes'));
+        $this->actingAs($client)->get('/panel/solicitudes')->assertForbidden();
+        $this->actingAs($client)->get('/panel/obras')->assertForbidden();
+        $this->actingAs($artist)->get('/panel/mis-solicitudes')->assertForbidden();
     }
 }

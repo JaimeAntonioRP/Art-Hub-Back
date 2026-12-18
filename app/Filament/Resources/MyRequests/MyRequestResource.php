@@ -1,8 +1,9 @@
 <?php
 
-namespace App\Filament\Cliente\Resources\MyRequests;
+namespace App\Filament\Resources\MyRequests;
 
-use App\Filament\Cliente\Resources\MyRequests\Pages\ListMyRequests;
+use App\Support\Permisos;
+use App\Filament\Resources\MyRequests\Pages\ListMyRequests;
 use App\Models\CommercialRequest;
 use BackedEnum;
 use Filament\Resources\Resource;
@@ -21,13 +22,20 @@ class MyRequestResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedInboxStack;
 
-    protected static ?string $slug = 'solicitudes';
+    protected static ?string $slug = 'mis-solicitudes';
 
     protected static ?string $modelLabel = 'solicitud';
 
     protected static bool $hasTitleCaseModelLabel = false;
 
     protected static ?string $pluralModelLabel = 'Mis solicitudes';
+
+    protected static ?int $navigationSort = 5;
+
+    public static function canAccess(): bool
+    {
+        return (bool) auth()->user()?->can(Permisos::SOLICITUDES_PROPIAS);
+    }
 
     public static function canCreate(): bool
     {

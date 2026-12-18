@@ -2,6 +2,7 @@
 
 namespace App\Filament\Schemas;
 
+use App\Support\Permisos;
 use App\Models\Artwork;
 use App\Models\CommercialRequest;
 use App\Models\Sale;
@@ -32,7 +33,7 @@ class SaleFields
                 ? 'Registrar reserva o venta'
                 : 'Registrar transferencia')
             ->icon(Heroicon::OutlinedBanknotes)
-            ->visible(fn () => auth()->user()?->isAdmin() && Sale::allowedTypesFor($artwork()) !== [])
+            ->visible(fn () => auth()->user()?->can(Permisos::VENTAS) && Sale::allowedTypesFor($artwork()) !== [])
             ->modalHeading(fn () => 'Registrar movimiento de «'.$artwork()->title.'»')
             ->modalDescription('ArtHub no cobra en línea: registra aquí lo que se acordó con el cliente. La disponibilidad y el propietario se actualizan solos.')
             ->modalSubmitActionLabel('Registrar')

@@ -2,7 +2,7 @@
 
 namespace Tests\Feature;
 
-use App\Filament\Artista\Pages\MiPerfil;
+use App\Filament\Pages\MiPerfil;
 use App\Models\Artist;
 use App\Models\User;
 use App\Notifications\ArtistProfileReviewed;
@@ -25,15 +25,16 @@ class ArtistPanelTest extends TestCase
         parent::setUp();
 
         $this->user = User::factory()->create(['role' => User::ROLE_ARTISTA, 'name' => 'Ana Quispe']);
-        Filament::setCurrentPanel('artista');
+        Filament::setCurrentPanel('panel');
         $this->actingAs($this->user);
     }
 
     public function test_artist_panel_opens_on_their_dashboard(): void
     {
-        $this->get('/artista')->assertOk()->assertSee('Obras registradas')->assertSee('Obras por corregir');
-        $this->get('/artista/mi-perfil')->assertOk()->assertSee('Pendiente de revisión');
-        $this->get('/admin')->assertForbidden();
+        $this->get('/panel')->assertOk()->assertSee('Obras registradas')->assertSee('Obras por corregir');
+        $this->get('/panel/mi-perfil')->assertOk()->assertSee('Pendiente de revisión');
+        $this->get('/panel')->assertDontSee('Obras por revisar'); // el escritorio del equipo no
+        $this->get('/panel/usuarios')->assertForbidden();
     }
 
     public function test_artist_completes_and_saves_their_profile(): void

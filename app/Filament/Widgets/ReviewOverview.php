@@ -2,6 +2,7 @@
 
 namespace App\Filament\Widgets;
 
+use App\Support\Permisos;
 use App\Filament\Resources\Artists\ArtistResource;
 use App\Filament\Resources\Artworks\ArtworkResource;
 use App\Filament\Resources\CommercialRequests\CommercialRequestResource;
@@ -20,6 +21,11 @@ class ReviewOverview extends StatsOverviewWidget
     protected static bool $isLazy = false;
 
     protected static ?int $sort = 1;
+
+    public static function canView(): bool
+    {
+        return (bool) auth()->user()?->can(Permisos::OBRAS_REVISAR);
+    }
 
     protected function getStats(): array
     {

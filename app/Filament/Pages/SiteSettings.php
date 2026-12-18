@@ -2,6 +2,7 @@
 
 namespace App\Filament\Pages;
 
+use App\Support\Permisos;
 use App\Support\Disks;
 use App\Support\SiteContent;
 use BackedEnum;
@@ -34,6 +35,11 @@ class SiteSettings extends Page
     protected static ?string $slug = 'ajustes-del-sitio';
 
     protected static ?int $navigationSort = 1;
+
+    public static function canAccess(): bool
+    {
+        return (bool) auth()->user()?->can(Permisos::CONTENIDO);
+    }
 
     /** Redes que el frontend sabe dibujar como ícono. */
     private const NETWORKS = [

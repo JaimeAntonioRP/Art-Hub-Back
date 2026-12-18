@@ -14,7 +14,7 @@ class VerifyClientEmail extends VerifyEmail
 {
     protected function verificationUrl($notifiable): string
     {
-        return Filament::getPanel('cliente')->getVerifyEmailUrl($notifiable);
+        return Filament::getPanel('panel')->getVerifyEmailUrl($notifiable);
     }
 
     public function toMail($notifiable): MailMessage

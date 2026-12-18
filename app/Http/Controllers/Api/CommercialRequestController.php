@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Support\Permisos;
 use App\Http\Controllers\Controller;
 use App\Models\Artwork;
 use App\Models\CommercialRequest;
@@ -49,7 +50,7 @@ class CommercialRequestController extends Controller
             'user_id' => auth('sanctum')->id(),
         ]);
 
-        $admins = User::where('role', User::ROLE_ADMIN)->where('is_active', true)->get();
+        $admins = User::withPermission(Permisos::SOLICITUDES_TODAS)->get();
         // La solicitud ya quedó guardada: si el correo falla, se registra el error y el cliente
         // igual recibe la confirmación (el equipo la ve en el panel).
         try {

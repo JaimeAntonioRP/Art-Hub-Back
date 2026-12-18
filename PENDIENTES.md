@@ -100,7 +100,7 @@ cd /var/www/arthub-front && ./deploy/deploy.sh    # después el sitio (compila y
 - [x] Cargadas en producción con `php artisan db:seed --class=SampleArtworksSeeder --force`.
 
 ### Verificar
-- [x] **Crear cuentas de clientes:** registro con «Crear cuenta». Llega el correo de verificación y lleva a «Mi cuenta» (`/mi-cuenta`), con el estado de sus solicitudes. Probado en local de punta a punta.
+- [x] **Crear cuentas de clientes:** registro con «Crear cuenta». Llega el correo de verificación y lleva a «Mis solicitudes» del panel único (`/panel/mis-solicitudes`; antes `/mi-cuenta`), con el estado de sus solicitudes. Probado en local de punta a punta.
 - [x] **Crear cuentas de artistas:** registro → login único → panel del artista (cubierto por tests).
 - [x] **Subir imágenes de artista:** funciona hasta 4 MB por foto. **Se corrigió el servidor**, que solo aceptaba 2 MB (`deploy/php-arthub.ini`, ya aplicado en el VPS).
 - [x] **Botón «Crear cuenta»** en el encabezado (también en el inicio) y en el menú del celular, junto a «Ingresar».

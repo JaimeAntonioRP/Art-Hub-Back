@@ -37,6 +37,6 @@ class NewCommercialRequest extends Notification
             $mail->line('Mensaje:')->line($r->message);
         }
 
-        return $mail->action('Gestionar la solicitud', url("/admin/solicitudes/{$r->id}/edit"));
+        return $mail->action('Gestionar la solicitud', url("/panel/solicitudes/{$r->id}/edit"));
     }
 }

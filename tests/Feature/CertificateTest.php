@@ -3,7 +3,7 @@
 namespace Tests\Feature;
 
 use App\Filament\RelationManagers\ArtworkCertificatesRelationManager;
-use App\Filament\Artista\Resources\Artworks\Pages\ViewArtwork as ArtistViewArtwork;
+use App\Filament\Resources\Artworks\Pages\ViewArtwork as ArtistViewArtwork;
 use App\Filament\Resources\Artworks\Pages\EditArtwork as AdminEditArtwork;
 use App\Models\Artist;
 use App\Models\Artwork;
@@ -188,7 +188,7 @@ class CertificateTest extends TestCase
 
     public function test_admin_issues_and_revokes_from_the_panel(): void
     {
-        Filament::setCurrentPanel('admin');
+        Filament::setCurrentPanel('panel');
         $this->actingAs($this->admin);
         $manager = fn () => Livewire::test(ArtworkCertificatesRelationManager::class, ['ownerRecord' => $this->artwork, 'pageClass' => AdminEditArtwork::class]);
 
@@ -210,7 +210,7 @@ class CertificateTest extends TestCase
     public function test_artist_sees_certificates_but_cannot_issue_or_revoke(): void
     {
         $certificate = Certificate::issueFor($this->artwork, $this->admin);
-        Filament::setCurrentPanel('artista');
+        Filament::setCurrentPanel('panel');
         $this->actingAs($this->artistUser);
 
         Livewire::test(ArtworkCertificatesRelationManager::class, ['ownerRecord' => $this->artwork, 'pageClass' => ArtistViewArtwork::class])

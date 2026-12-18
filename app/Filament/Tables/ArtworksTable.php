@@ -5,6 +5,7 @@ namespace App\Filament\Tables;
 use App\Filament\Actions\ArtworkReviewActions;
 use App\Filament\Schemas\ArtworkFields;
 use App\Models\Artwork;
+use App\Support\Permisos;
 use App\Support\Disks;
 use Filament\Actions\ActionGroup;
 use Filament\Actions\EditAction;
@@ -14,10 +15,10 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 
-/** Listado de obras para ambos paneles; el admin ve además el artista y puede filtrar por él. */
+/** Listado de obras; quien ve las de todos los artistas tiene además la columna y el filtro de artista. */
 final class ArtworksTable
 {
-    public static function configure(Table $table, bool $forAdmin): Table
+    public static function configure(Table $table, bool $seesAll): Table
     {
         return $table
             ->defaultSort('updated_at', 'desc')
@@ -36,7 +37,7 @@ final class ArtworksTable
                     ->label('Artista')
                     ->searchable()
                     ->sortable()
-                    ->visible($forAdmin),
+                    ->visible($seesAll),
                 TextColumn::make('status')
                     ->label('Estado')
                     ->badge()
@@ -65,15 +66,20 @@ final class ArtworksTable
                 SelectFilter::make('availability')
                     ->label('Disponibilidad')
                     ->options(Artwork::AVAILABILITY_LABELS),
-                $forAdmin
+                $seesAll
                     ? SelectFilter::make('artist_id')->label('Artista')->relationship('artist', 'name')->searchable()->preload()
                     : null,
             ])))
-            ->recordActions($forAdmin
-                ? [EditAction::make(), ActionGroup::make(ArtworkReviewActions::forAdmin())->label('Revisar')->button()]
-                // El artista edita borradores y observadas; las demás solo las ve.
-                : [EditAction::make(), ViewAction::make()->visible(fn (Artwork $record) => ! auth()->user()->can('update', $record))])
+            // Edita quien puede (el artista, solo borradores y observadas); los demás solo la ven.
+            ->recordActions([
+                EditAction::make(),
+                ViewAction::make()->visible(fn (Artwork $record) => ! auth()->user()->can('update', $record)),
+                ActionGroup::make(ArtworkReviewActions::forAdmin())
+                    ->label('Revisar')
+                    ->button()
+                    ->visible(fn () => auth()->user()->can(Permisos::OBRAS_REVISAR)),
+            ])
             ->emptyStateHeading('Todavía no hay obras')
-            ->emptyStateDescription($forAdmin ? null : 'Registra tu primera obra con «Nueva obra».');
+            ->emptyStateDescription($seesAll ? null : 'Registra tu primera obra con «Nueva obra».');
     }
 }

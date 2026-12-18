@@ -58,10 +58,4 @@ class UserResource extends Resource
             'edit' => EditUser::route('/{record}/edit'),
         ];
     }
-
-    /** Las cuentas se desactivan, no se borran: conservan su historial. */
-    public static function canDelete($record): bool
-    {
-        return false;
-    }
 }

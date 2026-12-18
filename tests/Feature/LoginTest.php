@@ -27,9 +27,9 @@ class LoginTest extends TestCase
         $this->get('/ingresar')->assertOk()->assertSee('Ingresar')->assertSee('https://arthub.test/recuperar');
 
         foreach ([
-            User::ROLE_ADMIN     => url('/admin'),
-            User::ROLE_ARTISTA   => url('/artista'),
-            User::ROLE_COMPRADOR => url('/mi-cuenta'),
+            User::ROLE_ADMIN     => url('/panel'),
+            User::ROLE_ARTISTA   => url('/panel'),
+            User::ROLE_COMPRADOR => url('/panel'),
         ] as $role => $home) {
             $this->user($role);
             $this->post('/ingresar', ['email' => "{$role}@example.com", 'password' => 'password'])->assertRedirect($home);
@@ -41,22 +41,21 @@ class LoginTest extends TestCase
 
     public function test_panels_send_guests_to_the_single_login_and_keep_the_link(): void
     {
-        $this->get('/admin')->assertRedirect('/ingresar');
-        $this->get('/artista/obras')->assertRedirect('/ingresar');
-        $this->get('/admin/login')->assertNotFound();
-        $this->get('/artista/login')->assertNotFound();
+        $this->get('/panel')->assertRedirect('/ingresar');
+        $this->get('/panel/obras')->assertRedirect('/ingresar');
+        $this->get('/panel/login')->assertNotFound();
 
         // El enlace de un correo se respeta si es del panel del usuario…
         $this->user(User::ROLE_ARTISTA);
-        $this->get('/artista/obras');
+        $this->get('/panel/obras');
         $this->post('/ingresar', ['email' => 'artista@example.com', 'password' => 'password'])
-            ->assertRedirect(url('/artista/obras'));
+            ->assertRedirect(url('/panel/obras'));
         $this->post('/salir');
 
-        // …pero un artista nunca termina en el panel del admin.
-        $this->get('/admin/obras');
+        // …pero si es de una pantalla que su rol no puede abrir, va a su escritorio.
+        $this->get('/panel/usuarios');
         $this->post('/ingresar', ['email' => 'artista@example.com', 'password' => 'password'])
-            ->assertRedirect(url('/artista'));
+            ->assertRedirect(url('/panel'));
     }
 
     public function test_wrong_password_and_inactive_accounts_are_rejected(): void
@@ -87,13 +86,13 @@ class LoginTest extends TestCase
 
     public function test_signed_in_users_skip_the_form(): void
     {
-        $this->actingAs($this->user(User::ROLE_ADMIN))->get('/ingresar')->assertRedirect(url('/admin'));
+        $this->actingAs($this->user(User::ROLE_ADMIN))->get('/ingresar')->assertRedirect(url('/panel'));
     }
 
     public function test_panel_logout_returns_to_the_single_login(): void
     {
         $this->actingAs($this->user(User::ROLE_ADMIN))
-            ->post(route('filament.admin.auth.logout'))
+            ->post(route('filament.panel.auth.logout'))
             ->assertRedirect('/ingresar');
         $this->assertGuest();
     }

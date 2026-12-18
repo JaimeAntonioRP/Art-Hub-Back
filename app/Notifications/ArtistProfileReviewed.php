@@ -43,6 +43,6 @@ class ArtistProfileReviewed extends Notification
             $mail->line('Corrige lo indicado y vuelve a enviar tu perfil a revisión.');
         }
 
-        return $mail->action('Ir a mi panel', url('/artista'));
+        return $mail->action('Ir a mi panel', url('/panel'));
     }
 }

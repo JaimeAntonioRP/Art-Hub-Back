@@ -2,9 +2,9 @@
 
 namespace Tests\Feature;
 
-use App\Filament\Artista\Resources\Artworks\Pages\CreateArtwork;
-use App\Filament\Artista\Resources\Artworks\Pages\EditArtwork;
-use App\Filament\Artista\Resources\Artworks\Pages\ListArtworks;
+use App\Filament\Resources\Artworks\Pages\CreateArtwork;
+use App\Filament\Resources\Artworks\Pages\EditArtwork;
+use App\Filament\Resources\Artworks\Pages\ListArtworks;
 use App\Filament\RelationManagers\ArtworkDocumentsRelationManager;
 use App\Filament\RelationManagers\ArtworkImagesRelationManager;
 use App\Models\Artist;
@@ -41,7 +41,7 @@ class ArtworkPanelTest extends TestCase
         );
 
         [$this->user, $this->artist] = $this->makeArtist('Rosa Huamán', 'rosa');
-        Filament::setCurrentPanel('artista');
+        Filament::setCurrentPanel('panel');
         $this->actingAs($this->user);
     }
 
@@ -69,8 +69,8 @@ class ArtworkPanelTest extends TestCase
             ->assertCanSeeTableRecords([$mine])
             ->assertCanNotSeeTableRecords([$theirs]);
 
-        $this->get("/artista/obras/{$mine->id}/edit")->assertOk();
-        $this->get("/artista/obras/{$theirs->id}/edit")->assertNotFound();
+        $this->get("/panel/obras/{$mine->id}/edit")->assertOk();
+        $this->get("/panel/obras/{$theirs->id}/edit")->assertNotFound();
     }
 
     public function test_artist_registers_an_artwork_as_a_draft_of_their_own(): void

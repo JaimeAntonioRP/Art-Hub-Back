@@ -17,7 +17,7 @@
 ```
 
 - **`TU_DOMINIO`** (por ejemplo `arthub.pe`): el sitio público. `www.` redirige al dominio sin `www`.
-- **`api.TU_DOMINIO`**: la API, los paneles `/admin` y `/artista`, y el login único `/ingresar`.
+- **`api.TU_DOMINIO`**: la API, el panel único `/panel` (admin, artistas y compradores, según los permisos de su rol) y el login único `/ingresar`.
 - En toda esta guía, reemplaza **`TU_DOMINIO`** por el dominio real y **`IP_DEL_VPS`** por la IP del servidor.
 
 ## 0. Antes de empezar
@@ -211,7 +211,7 @@ Certbot agrega el https a los dos sitios, redirige http → https y renueva el c
 ## 9. Verificación final
 
 - [ ] `https://TU_DOMINIO`: la portada, el catálogo `/obras` con filtros y la ficha de una obra.
-- [ ] `https://api.TU_DOMINIO/ingresar`: entra con `ADMIN_EMAIL` y `ADMIN_PASSWORD` y llega a `/admin`.
+- [ ] `https://api.TU_DOMINIO/ingresar`: entra con `ADMIN_EMAIL` y `ADMIN_PASSWORD` y llega a `/panel`.
 - [ ] Sube una foto de celular (3–5 MB) en el panel: si falla, revisa los límites de PHP del paso 2.
 - [ ] Desde la ficha, envía una solicitud de prueba: llega el correo al admin y al interesado.
 - [ ] Emite un certificado de prueba: el QR del PDF debe abrir `https://TU_DOMINIO/verificar/…`.

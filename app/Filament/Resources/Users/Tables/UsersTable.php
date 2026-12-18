@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Users\Tables;
 
+use App\Models\Role;
 use App\Models\User;
 use Filament\Actions\EditAction;
 use Filament\Tables\Columns\TextColumn;
@@ -27,7 +28,7 @@ class UsersTable
                 TextColumn::make('role')
                     ->label('Rol')
                     ->badge()
-                    ->formatStateUsing(fn (string $state) => User::ROLE_LABELS[$state] ?? $state)
+                    ->formatStateUsing(fn (string $state) => Role::options()[$state] ?? $state)
                     ->color(fn (string $state) => match ($state) {
                         User::ROLE_ADMIN => 'primary',
                         User::ROLE_ARTISTA => 'info',
@@ -44,7 +45,7 @@ class UsersTable
             ->filters([
                 SelectFilter::make('role')
                     ->label('Rol')
-                    ->options(User::ROLE_LABELS),
+                    ->options(fn () => Role::options()),
                 TernaryFilter::make('is_active')
                     ->label('Cuenta')
                     ->trueLabel('Activas')

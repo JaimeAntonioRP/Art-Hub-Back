@@ -1,7 +1,8 @@
 <?php
 
-namespace App\Filament\Artista\Pages;
+namespace App\Filament\Pages;
 
+use App\Support\Permisos;
 use App\Filament\Schemas\ArtistProfileFields;
 use App\Models\Artist;
 use BackedEnum;
@@ -27,6 +28,11 @@ class MiPerfil extends Page
     protected static ?int $navigationSort = 1;
 
     protected static ?string $slug = 'mi-perfil';
+
+    public static function canAccess(): bool
+    {
+        return (bool) auth()->user()?->can(Permisos::PERFIL_ARTISTA);
+    }
 
     public ?array $data = [];
 

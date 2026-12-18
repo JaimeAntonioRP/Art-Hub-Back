@@ -46,6 +46,6 @@ class SaleRegistered extends Notification
             $mail->line("Registrada por {$s->registrar->name}.");
         }
 
-        return $mail->action('Ver la obra en el panel', url("/admin/obras/{$artwork->id}/edit"));
+        return $mail->action('Ver la obra en el panel', url("/panel/obras/{$artwork->id}/edit"));
     }
 }

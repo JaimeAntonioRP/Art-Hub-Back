@@ -2,8 +2,8 @@
 
 namespace Tests\Feature;
 
-use App\Filament\Artista\Resources\Artworks\Pages\EditArtwork as ArtistEditArtwork;
-use App\Filament\Artista\Resources\Artworks\Pages\ViewArtwork as ArtistViewArtwork;
+use App\Filament\Resources\Artworks\Pages\EditArtwork as ArtistEditArtwork;
+use App\Filament\Resources\Artworks\Pages\ViewArtwork as ArtistViewArtwork;
 use App\Filament\RelationManagers\ArtworkDocumentsRelationManager;
 use App\Filament\Resources\Artworks\Pages\EditArtwork as AdminEditArtwork;
 use App\Models\Artist;
@@ -56,7 +56,7 @@ class FingerprintTest extends TestCase
 
     private function asArtist(string $page = ArtistEditArtwork::class)
     {
-        Filament::setCurrentPanel('artista');
+        Filament::setCurrentPanel('panel');
         $this->actingAs($this->user);
 
         return Livewire::test(ArtworkDocumentsRelationManager::class, ['ownerRecord' => $this->artwork, 'pageClass' => $page]);
@@ -64,7 +64,7 @@ class FingerprintTest extends TestCase
 
     private function asAdmin()
     {
-        Filament::setCurrentPanel('admin');
+        Filament::setCurrentPanel('panel');
         $this->actingAs(User::factory()->create(['role' => User::ROLE_ADMIN]));
 
         return Livewire::test(ArtworkDocumentsRelationManager::class, ['ownerRecord' => $this->artwork, 'pageClass' => AdminEditArtwork::class]);

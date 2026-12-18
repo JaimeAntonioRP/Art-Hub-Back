@@ -2,6 +2,7 @@
 
 namespace App\Filament\Widgets;
 
+use App\Support\Permisos;
 use App\Filament\Resources\Artworks\ArtworkResource;
 use App\Models\Artwork;
 use Filament\Actions\Action;
@@ -18,6 +19,11 @@ class ArtworksToReview extends TableWidget
     protected static ?int $sort = 2;
 
     protected static ?string $heading = 'Obras por revisar';
+
+    public static function canView(): bool
+    {
+        return (bool) auth()->user()?->can(Permisos::OBRAS_REVISAR);
+    }
 
     protected int | string | array $columnSpan = 'full';
 

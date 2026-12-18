@@ -3,10 +3,13 @@
 namespace App\Providers;
 
 use App\Http\Responses\LogoutResponse;
+use App\Models\User;
+use App\Support\Permisos;
 use Filament\Auth\Http\Responses\Contracts\LogoutResponse as FilamentLogoutResponse;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 
@@ -26,6 +29,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Permisos del panel único: $user->can('obras.revisar') lo responde el rol del usuario.
+        Gate::before(fn (User $user, string $ability) => Permisos::exists($ability) ? $user->hasPermission($ability) : null);
+
         // El enlace de recuperación que pide la API abre la página del frontend.
         // Los paneles de Filament generan su propio enlace al panel.
         ResetPassword::createUrlUsing(fn ($user, string $token) => config('app.frontend_url')

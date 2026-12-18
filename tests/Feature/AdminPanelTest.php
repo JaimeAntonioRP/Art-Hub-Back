@@ -27,7 +27,7 @@ class AdminPanelTest extends TestCase
         parent::setUp();
 
         $this->admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
-        Filament::setCurrentPanel('admin');
+        Filament::setCurrentPanel('panel');
     }
 
     private function pendingArtist(): Artist
@@ -37,23 +37,34 @@ class AdminPanelTest extends TestCase
         return $user->artist()->create(['name' => $user->name, 'slug' => 'ana', 'status' => 'pendiente']);
     }
 
-    public function test_only_active_admins_enter_the_admin_panel(): void
+    public function test_only_active_admins_manage_the_whole_panel(): void
     {
-        $this->actingAs($this->admin)->get('/admin')->assertOk();
-        $this->actingAs($this->admin)->get('/admin/artistas')->assertOk();
-        $this->actingAs($this->admin)->get('/admin/usuarios')->assertOk();
-        $this->actingAs($this->admin)->get('/admin/obras')->assertOk();
-        $this->actingAs($this->admin)->get('/admin/obras/create')->assertOk();
+        foreach (['/panel', '/panel/artistas', '/panel/usuarios', '/panel/roles', '/panel/obras', '/panel/obras/create', '/panel/solicitudes', '/panel/ventas', '/panel/paginas', '/panel/ajustes-del-sitio'] as $url) {
+            $this->actingAs($this->admin)->get($url)->assertOk();
+        }
 
+        // El artista entra al mismo panel, pero no a las pantallas del equipo.
         $artist = User::factory()->create(['role' => User::ROLE_ARTISTA]);
-        $this->actingAs($artist)->get('/admin')->assertForbidden();
+        foreach (['/panel/artistas', '/panel/usuarios', '/panel/roles', '/panel/solicitudes', '/panel/ventas', '/panel/ajustes-del-sitio'] as $url) {
+            $this->actingAs($artist)->get($url)->assertForbidden();
+        }
 
         $buyer = User::factory()->create(['role' => User::ROLE_COMPRADOR]);
-        $this->actingAs($buyer)->get('/admin')->assertForbidden();
-        $this->actingAs($buyer)->get('/artista/mi-perfil')->assertForbidden();
+        $this->actingAs($buyer)->get('/panel/usuarios')->assertForbidden();
+        $this->actingAs($buyer)->get('/panel/obras')->assertForbidden();
+        $this->actingAs($buyer)->get('/panel/mi-perfil')->assertForbidden();
 
         $inactive = User::factory()->create(['role' => User::ROLE_ADMIN, 'is_active' => false]);
-        $this->actingAs($inactive)->get('/admin')->assertForbidden();
+        $this->actingAs($inactive)->get('/panel')->assertForbidden();
+    }
+
+    public function test_old_panel_links_redirect_to_the_single_panel(): void
+    {
+        $this->get('/admin')->assertRedirect('/panel');
+        $this->get('/admin/obras/5/edit')->assertRedirect('/panel/obras/5/edit');
+        $this->get('/artista/mi-perfil')->assertRedirect('/panel/mi-perfil');
+        $this->get('/mi-cuenta')->assertRedirect('/panel/mis-solicitudes');
+        $this->get('/mi-cuenta/solicitudes')->assertRedirect('/panel/mis-solicitudes');
     }
 
     public function test_admin_approves_a_pending_artist_and_the_artist_is_notified(): void

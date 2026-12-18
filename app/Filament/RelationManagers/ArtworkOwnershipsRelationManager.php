@@ -2,6 +2,7 @@
 
 namespace App\Filament\RelationManagers;
 
+use App\Support\Permisos;
 use App\Models\Ownership;
 use Filament\Resources\RelationManagers\RelationManager;
 use Filament\Tables\Columns\TextColumn;
@@ -21,7 +22,7 @@ class ArtworkOwnershipsRelationManager extends RelationManager
 
     public static function canViewForRecord(Model $ownerRecord, string $pageClass): bool
     {
-        return (bool) auth()->user()?->isAdmin(); // datos personales: solo el equipo de ArtHub
+        return (bool) auth()->user()?->can(Permisos::VENTAS); // datos personales: solo el equipo de ArtHub
     }
 
     public function isReadOnly(): bool

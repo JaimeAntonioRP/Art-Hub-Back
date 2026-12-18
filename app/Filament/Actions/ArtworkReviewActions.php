@@ -3,6 +3,7 @@
 namespace App\Filament\Actions;
 
 use App\Models\Artwork;
+use App\Support\Permisos;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Textarea;
 use Filament\Notifications\Notification;
@@ -12,6 +13,17 @@ use InvalidArgumentException;
 /** Acciones del flujo de revisión de obras (§10). Las reglas viven en Artwork::transitionTo(). */
 final class ArtworkReviewActions
 {
+    /**
+     * Las acciones que corresponden a quien mira la obra: las de revisión si tiene
+     * «obras.revisar»; si no, la de enviarla a revisión (el artista con su obra).
+     *
+     * @return array<Action>
+     */
+    public static function forRecord(): array
+    {
+        return auth()->user()?->can(Permisos::OBRAS_REVISAR) ? self::forAdmin() : [self::submitForReview()];
+    }
+
     /** @return array<Action> */
     public static function forAdmin(): array
     {

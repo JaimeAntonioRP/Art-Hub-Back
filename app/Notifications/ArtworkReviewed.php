@@ -44,6 +44,6 @@ class ArtworkReviewed extends Notification
             $mail->line('Corrige lo indicado y vuelve a enviarla a revisión.');
         }
 
-        return $mail->action('Ver la obra en mi panel', url("/artista/obras/{$this->artwork->id}/edit"));
+        return $mail->action('Ver la obra en mi panel', url("/panel/obras/{$this->artwork->id}/edit"));
     }
 }

@@ -1,8 +1,8 @@
 <?php
 
-namespace App\Filament\Cliente\Resources\MyRequests\Pages;
+namespace App\Filament\Resources\MyRequests\Pages;
 
-use App\Filament\Cliente\Resources\MyRequests\MyRequestResource;
+use App\Filament\Resources\MyRequests\MyRequestResource;
 use Filament\Actions\Action;
 use Filament\Resources\Pages\ListRecords;
 
