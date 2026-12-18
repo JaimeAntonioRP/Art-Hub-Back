@@ -259,6 +259,24 @@ cd /var/www/arthub-back  && ./deploy/deploy.sh    # migraciones y cachés, sin s
 cd /var/www/arthub-front && ./deploy/deploy.sh    # compila y reinicia con PM2
 ```
 
+## Correo (pedidos, avisos y recuperación de contraseña)
+
+El dominio tiene el correo en GoDaddy (su SPF solo autoriza a GoDaddy), así que se envía con el SMTP de GoDaddy desde un buzón de `@arthub.com.pe`. Con `MAIL_MAILER=log` los correos solo se escriben en el log: no le llegan a nadie.
+
+Instalación del asistente, una vez, como root:
+
+```bash
+install -m 755 /var/www/arthub-back/deploy/configurar-correo.sh /usr/local/bin/arthub-configurar-correo
+```
+
+Para configurarlo o cambiar el buzón, desde tu computadora:
+
+```bash
+ssh -t root@IP_DEL_VPS arthub-configurar-correo
+```
+
+Pide el buzón (por ejemplo `no-responder@arthub.com.pe`, que debe existir en GoDaddy) y su contraseña, que no se muestra. Escribe `MAIL_*` en el `.env` (`smtpout.secureserver.net`, puerto 465), recarga la configuración y manda un correo de prueba. La configuración anterior queda en `.env.antes-del-correo`.
+
 ## Respaldos (recomendado)
 
 Diario, como `deploy` (`crontab -e`), con 14 días de historia:
