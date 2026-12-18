@@ -3,7 +3,8 @@
 # y manda un correo de prueba. Pide el buzón y su contraseña: la contraseña no se muestra
 # en pantalla ni queda en el historial.
 #
-# Uso, desde tu computadora:   ssh -t root@IP_DEL_VPS arthub-configurar-correo
+# Uso, desde tu computadora:   ssh -t root@IP_DEL_VPS arthub-configurar-correo [correo-de-prueba]
+# Si indicas un correo, la prueba se envía ahí (si no, al mismo buzón).
 # (instalado en el VPS como /usr/local/bin/arthub-configurar-correo; ver DESPLIEGUE.md)
 set -euo pipefail
 
@@ -24,8 +25,9 @@ buzon="${buzon:-${actual:-no-responder@arthub.com.pe}}"
 read -rsp "Contraseña de $buzon (no se muestra): " clave; echo
 [ -n "$clave" ] || { echo "La contraseña está vacía." >&2; exit 1; }
 
-read -rp "¿A qué correo mando la prueba? [$buzon]: " prueba
-prueba="${prueba:-$buzon}"
+destino="${1:-$buzon}"
+read -rp "¿A qué correo mando la prueba? [$destino]: " prueba
+prueba="${prueba:-$destino}"
 
 cp -p "$ENV_FILE" "$ENV_FILE.antes-del-correo"
 
