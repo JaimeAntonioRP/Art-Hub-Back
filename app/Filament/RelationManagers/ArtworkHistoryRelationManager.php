@@ -51,7 +51,7 @@ class ArtworkHistoryRelationManager extends RelationManager
 
     /** Nombres legibles de los campos de la ficha, para «Ficha modificada». */
     private const FIELD_LABELS = [
-        'title' => 'título', 'year' => 'año', 'technique' => 'técnica', 'support' => 'soporte',
+        'title' => 'título', 'year' => 'año', 'technique' => 'técnica', 'support' => 'soporte', 'style' => 'estilo',
         'height_cm' => 'alto', 'width_cm' => 'ancho', 'depth_cm' => 'profundidad', 'weight_kg' => 'peso',
         'description' => 'descripción', 'price' => 'precio', 'currency' => 'moneda', 'show_price' => 'mostrar precio',
         'location' => 'ubicación', 'history_notes' => 'información histórica', 'model_3d_url' => 'modelo 3D',

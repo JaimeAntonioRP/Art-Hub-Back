@@ -85,6 +85,7 @@ class Artwork extends Model
         'year_circa',
         'technique',
         'support',
+        'style',
         'height_cm',
         'width_cm',
         'depth_cm',

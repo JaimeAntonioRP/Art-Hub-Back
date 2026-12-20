@@ -91,6 +91,7 @@ class ArtworkController extends Controller
         return response()->json([
             ...$artwork->toCard(),
             'support' => $artwork->support,
+            'style' => $artwork->style,
             'height_cm' => $artwork->height_cm,
             'width_cm' => $artwork->width_cm,
             'depth_cm' => $artwork->depth_cm,

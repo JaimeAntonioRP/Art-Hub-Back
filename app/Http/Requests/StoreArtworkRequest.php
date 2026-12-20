@@ -29,6 +29,7 @@ class StoreArtworkRequest extends FormRequest
             'description'   => 'nullable|string',
             'technique'     => 'nullable|string|max:255',
             'support'       => 'nullable|string|max:255',
+            'style'         => 'nullable|string|max:255',
             'year'          => 'nullable|integer|min:1000|max:2100',
             'height_cm'     => 'nullable|numeric|min:0',
             'width_cm'      => 'nullable|numeric|min:0',

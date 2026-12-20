@@ -50,6 +50,16 @@ class CatalogTest extends TestCase
         ];
     }
 
+    public function test_the_artwork_page_shows_material_and_style(): void
+    {
+        $artwork = $this->published($this->artist('Ana Mamani'), ['title' => 'Apu', 'technique' => 'Óleo', 'support' => 'Lienzo', 'style' => 'Retrato andino realista']);
+
+        $this->getJson("/api/artworks/{$artwork->id}")->assertOk()
+            ->assertJsonPath('technique', 'Óleo')
+            ->assertJsonPath('support', 'Lienzo')
+            ->assertJsonPath('style', 'Retrato andino realista');
+    }
+
     public function test_catalog_filters_sorts_and_paginates_on_the_server(): void
     {
         $ana = $this->artist('Ana Mamani');

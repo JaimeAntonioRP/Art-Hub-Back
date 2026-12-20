@@ -61,6 +61,11 @@ final class ArtworkFields
                         ->placeholder('Lienzo')
                         ->helperText('Lienzo, papel, madera, cuero…')
                         ->maxLength(255),
+                    TextInput::make('style')
+                        ->label('Estilo')
+                        ->placeholder('Retrato andino realista')
+                        ->maxLength(255)
+                        ->columnSpanFull(),
                 ]),
             Section::make('Medidas')
                 ->description('Alto y ancho se usan para mostrar la obra a escala en realidad aumentada.')
