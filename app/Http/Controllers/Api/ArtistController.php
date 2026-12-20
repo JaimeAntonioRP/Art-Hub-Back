@@ -20,7 +20,7 @@ class ArtistController extends Controller
             ->orderBy('name')
             ->get();
 
-        return response()->json($artists);
+        return response()->json($artists->makeHidden(Artist::PRIVATE_FIELDS));
     }
 
     public function show(string $slug): JsonResponse
@@ -37,7 +37,7 @@ class ArtistController extends Controller
             ->get();
 
         return response()->json([
-            'artist'   => $artist,
+            'artist'   => $artist->makeHidden(Artist::PRIVATE_FIELDS),
             'artworks' => $artworks,
         ]);
     }

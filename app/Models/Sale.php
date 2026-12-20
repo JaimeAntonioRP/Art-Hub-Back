@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Number;
 use InvalidArgumentException;
 use Throwable;
 
@@ -45,6 +46,7 @@ class Sale extends Model
         'artwork_id', 'commercial_request_id', 'type', 'date', 'final_price', 'currency',
         'party_name', 'party_document', 'party_email', 'party_phone', 'notes',
         'availability_before', 'registered_by', 'cancelled_at', 'cancelled_by', 'cancel_reason',
+        'commission_percent', 'artist_paid_at',
     ];
 
     protected function casts(): array
@@ -53,6 +55,8 @@ class Sale extends Model
             'date'         => 'date',
             'final_price'  => 'decimal:2',
             'cancelled_at' => 'datetime',
+            'commission_percent' => 'decimal:2',
+            'artist_paid_at' => 'date',
         ];
     }
 
@@ -89,6 +93,19 @@ class Sale extends Model
     public function isCancelled(): bool
     {
         return $this->cancelled_at !== null;
+    }
+
+    /** Lo que le corresponde al artista: el precio menos la comisión; null si aún no se acordó. */
+    public function artistShare(): ?float
+    {
+        return $this->final_price === null || $this->commission_percent === null
+            ? null
+            : round((float) $this->final_price * (1 - (float) $this->commission_percent / 100), 2);
+    }
+
+    public function money(float|string|null $amount): ?string
+    {
+        return $amount === null ? null : Number::currency((float) $amount, $this->currency ?? 'PEN', 'es_PE');
     }
 
     /** Venta o transferencia: la obra cambia de propietario. */

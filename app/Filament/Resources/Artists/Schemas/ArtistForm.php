@@ -37,6 +37,12 @@ class ArtistForm
                             ->placeholder('Sin colección')
                             ->helperText('Se edita en «Colecciones de autor».')
                             ->preload(),
+                        TextEntry::make('image_uses')
+                            ->label('Usos de imagen que autoriza')
+                            ->badge()
+                            ->formatStateUsing(fn (string $state) => Artist::IMAGE_USES[$state] ?? $state)
+                            ->placeholder(fn (?Artist $record) => $record?->image_uses_at ? 'No autoriza ninguno' : 'Todavía no responde')
+                            ->hiddenOn('create'),
                         Toggle::make('featured')
                             ->label('Destacado en el sitio'),
                         TextInput::make('slug')

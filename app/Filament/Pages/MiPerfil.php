@@ -41,6 +41,8 @@ class MiPerfil extends Page
 
     public function mount(): void
     {
+        abort_unless(static::canAccess(), 403); // Filament lo comprueba después de mount()
+
         $this->form->fill($this->artist()->attributesToArray());
     }
 

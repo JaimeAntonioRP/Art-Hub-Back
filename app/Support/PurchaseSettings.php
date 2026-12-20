@@ -16,6 +16,7 @@ final class PurchaseSettings
         'compras_aviso_peru' => 'Coordinamos contigo la entrega. En Cusco puedes recogerla en nuestra galería.',
         'compras_aviso_internacional' => 'Enviamos tu obra sin marco, en tubo, para reducir el flete y evitar daños. Llega lista para enmarcar.',
         'compras_envio' => 'El envío se cotiza según el destino y te lo confirmamos antes del pago.',
+        'compras_comision' => null, // % de ArtHub por venta; vacío mientras no se acuerde
         'compras_instrucciones_pago' => "Te escribiremos en menos de 24 horas para coordinar el pago por transferencia bancaria o Yape.\nCuando confirmemos el pago, la obra queda reservada a tu nombre y preparamos el envío.",
     ];
 

@@ -5,7 +5,11 @@ namespace App\Filament\Resources\Sales;
 use App\Filament\Resources\Artworks\ArtworkResource;
 use App\Filament\Resources\Sales\Pages\ListSales;
 use App\Models\Sale;
+use App\Support\PurchaseSettings;
 use BackedEnum;
+use Filament\Actions\Action;
+use Filament\Forms\Components\DatePicker;
+use Filament\Forms\Components\TextInput;
 use Filament\Resources\Resource;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
@@ -68,6 +72,16 @@ class SaleResource extends Resource
                     ->label('Precio final')
                     ->formatStateUsing(fn ($state, Sale $record) => $state !== null ? Number::currency((float) $state, $record->currency ?? 'PEN', 'es_PE') : '—')
                     ->sortable(),
+                TextColumn::make('artist_paid_at')
+                    ->label('Pago al artista')
+                    ->getStateUsing(fn (Sale $record) => match (true) {
+                        $record->type !== Sale::TYPE_VENTA => '—',
+                        $record->artist_paid_at !== null => 'Pagado el '.$record->artist_paid_at->format('d/m/Y'),
+                        default => 'Pendiente',
+                    })
+                    ->description(fn (Sale $record) => $record->type === Sale::TYPE_VENTA
+                        ? ($record->money($record->artistShare()) ?? 'Comisión por acordar')
+                        : null),
                 TextColumn::make('cancelled_at')
                     ->label('Estado')
                     ->badge()
@@ -83,6 +97,23 @@ class SaleResource extends Resource
                     ->trueLabel('Anulados')
                     ->falseLabel('Vigentes')
                     ->default(false),
+            ])
+            ->recordActions([
+                Action::make('payArtist')
+                    ->label('Registrar pago al artista')
+                    ->icon(Heroicon::OutlinedBanknotes)
+                    ->visible(fn (Sale $record) => $record->type === Sale::TYPE_VENTA && ! $record->isCancelled() && ! $record->artist_paid_at)
+                    ->modalDescription('Deja constancia de un pago que ya hiciste. El artista lo ve en «Mis ventas».')
+                    ->fillForm(fn (Sale $record) => [
+                        'commission_percent' => $record->commission_percent ?? PurchaseSettings::get('compras_comision'),
+                        'artist_paid_at' => now()->toDateString(),
+                    ])
+                    ->schema([
+                        TextInput::make('commission_percent')->label('Comisión de ArtHub')->suffix('%')->numeric()->minValue(0)->maxValue(100)->required(),
+                        DatePicker::make('artist_paid_at')->label('Fecha del pago')->maxDate(now())->required(),
+                    ])
+                    ->action(fn (Sale $record, array $data) => $record->update($data))
+                    ->successNotificationTitle('Pago registrado'),
             ])
             ->recordUrl(fn (Sale $record) => ArtworkResource::getUrl('edit', ['record' => $record->artwork_id]))
             ->emptyStateHeading('Todavía no hay ventas registradas')

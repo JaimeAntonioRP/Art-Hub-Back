@@ -2,8 +2,11 @@
 
 namespace App\Models;
 
+use App\Notifications\PanelNotice;
 use App\Support\Disks;
 use App\Support\Fingerprint;
+use App\Support\Permisos;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -21,7 +24,16 @@ class ArtworkImage extends Model
         'firma'     => 'Firma',
     ];
 
-    protected $fillable = ['artwork_id', 'kind', 'path', 'position', 'is_primary'];
+    /** Respuesta del artista a una imagen que cargó el equipo (vacío: todavía no responde). */
+    public const APPROVED = 'aprobada';
+    public const NEEDS_FIX = 'correccion';
+
+    protected $fillable = [
+        'artwork_id', 'kind', 'path', 'position', 'is_primary', 'artist_approval', 'artist_note', 'artist_answered_at',
+    ];
+
+    /** Conversación interna entre el artista y el equipo: no sale en la API pública. */
+    protected $hidden = ['artist_approval', 'artist_note', 'artist_answered_at'];
 
     protected $appends = ['url'];
 
@@ -35,6 +47,7 @@ class ArtworkImage extends Model
         return [
             'position'   => 'integer',
             'is_primary' => 'boolean',
+            'artist_answered_at' => 'datetime',
         ];
     }
 
@@ -42,6 +55,13 @@ class ArtworkImage extends Model
     {
         static::creating(function (ArtworkImage $image) {
             $image->position ??= (int) static::where('artwork_id', $image->artwork_id)->max('position') + 1;
+
+            // La imagen que sube el propio artista ya tiene su visto bueno.
+            $mine = auth()->user()?->artist?->id;
+            if ($mine !== null && (int) $image->artwork?->artist_id === (int) $mine) {
+                $image->artist_approval = self::APPROVED;
+                $image->artist_answered_at = now();
+            }
         });
 
         // "saving" corre antes que "creating": aquí se decide la principal y su tipo.
@@ -86,6 +106,33 @@ class ArtworkImage extends Model
     public function artwork(): BelongsTo
     {
         return $this->belongsTo(Artwork::class);
+    }
+
+    /** Imágenes de las obras de este artista. */
+    public function scopeOfArtist(Builder $query, ?Artist $artist): Builder
+    {
+        return $query->whereHas('artwork', fn (Builder $q) => $q->where('artist_id', $artist?->id ?? 0));
+    }
+
+    /** Sin respuesta del artista, en obras que siguen en curso. */
+    public function scopeWaitingArtist(Builder $query): Builder
+    {
+        return $query->whereNull('artist_approval')->whereHas('artwork', fn (Builder $q) => $q
+            ->whereNotIn('status', [Artwork::STATUS_RECHAZADO, Artwork::STATUS_DESPUBLICADO]));
+    }
+
+    public function approve(): void
+    {
+        $this->update(['artist_approval' => self::APPROVED, 'artist_note' => null, 'artist_answered_at' => now()]);
+    }
+
+    public function requestFix(string $note): void
+    {
+        $this->update(['artist_approval' => self::NEEDS_FIX, 'artist_note' => $note, 'artist_answered_at' => now()]);
+
+        $artwork = $this->artwork;
+        PanelNotice::toTeam(Permisos::OBRAS_REVISAR, "Corregir una imagen de «{$artwork->title}»",
+            "{$artwork->artist_name} pide corregir una imagen de «{$artwork->title}»: {$note}", "/panel/obras/{$artwork->id}/edit");
     }
 
     public function makePrimary(): void

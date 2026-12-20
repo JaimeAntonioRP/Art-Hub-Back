@@ -26,6 +26,9 @@ final class Permisos
     public const PEDIDOS = 'pedidos.gestionar';
     public const PEDIDOS_PROPIOS = 'pedidos.propios';
     public const COMPRAS_CONFIG = 'compras.configurar';
+    public const VENTAS_PROPIAS = 'ventas.propias';
+    public const CITAS = 'citas.gestionar';
+    public const CITAS_PROPIAS = 'citas.propias';
 
     /**
      * Grupo → permiso → [etiqueta, explicación]. El orden es el de la pantalla de Roles.
@@ -36,13 +39,16 @@ final class Permisos
         'Obras' => [
             self::OBRAS_TODAS   => ['Ver y editar todas las obras', 'Incluye elegir el artista, las obras de muestra y el modelo 3D.'],
             self::OBRAS_REVISAR => ['Revisar obras', 'Aprobar, observar, rechazar, publicar y despublicar; comprobar la integridad del expediente.'],
-            self::OBRAS_PROPIAS => ['Registrar y gestionar sus propias obras', 'Solo para usuarios con perfil de artista.'],
+            self::OBRAS_PROPIAS => ['Registrar y gestionar sus propias obras', 'Solo para usuarios con perfil de artista. Incluye aprobar las imágenes de sus obras.'],
             self::CERTIFICADOS  => ['Emitir y anular certificados', ''],
             self::VENTAS        => ['Registrar ventas y ver propietarios', 'Incluye datos personales de compradores.'],
         ],
         'Artistas' => [
             self::ARTISTAS       => ['Gestionar artistas', 'Revisar y aprobar perfiles de artista.'],
-            self::PERFIL_ARTISTA => ['Editar su propio perfil de artista', 'Solo para usuarios con perfil de artista.'],
+            self::PERFIL_ARTISTA => ['Editar su propio perfil de artista', 'Solo para usuarios con perfil de artista. Incluye qué usos de imagen autoriza.'],
+            self::VENTAS_PROPIAS => ['Ver sus ventas y confirmar disponibilidad', 'Precio, comisión y pago de sus obras. No ve los datos del comprador.'],
+            self::CITAS_PROPIAS  => ['Pedir citas de digitalización', 'Solo ve las suyas.'],
+            self::CITAS          => ['Gestionar todas las citas', 'Confirmar, mover y cerrar las citas de los artistas.'],
         ],
         'Compras' => [
             self::PEDIDOS         => ['Atender pedidos', 'Confirmar pagos y envíos. Recibe el aviso por correo de cada pedido nuevo.'],

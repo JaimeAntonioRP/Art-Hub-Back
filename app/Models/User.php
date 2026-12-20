@@ -13,6 +13,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\Password;
 use Laravel\Sanctum\HasApiTokens;
 
 class User extends Authenticatable implements FilamentUser, MustVerifyEmail
@@ -79,6 +80,14 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
         return $this->belongsTo(Role::class, 'role', 'name');
     }
 
+    /** Enlace del sitio para que esta persona cree su contraseña (el mismo que el de recuperación). */
+    public function passwordLink(): string
+    {
+        return config('app.frontend_url').'/restablecer?'.http_build_query([
+            'token' => Password::createToken($this), 'email' => $this->getEmailForPasswordReset(),
+        ]);
+    }
+
     /** El rol «admin»: tiene todos los permisos y lo usan también las rutas de la API. */
     public function isAdmin(): bool
     {
@@ -101,6 +110,15 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
         }
 
         return (bool) $this->roleRecord?->allows($permiso);
+    }
+
+    /**
+     * ¿Le corresponde una pantalla de artista? Necesita el permiso «propio»; quien ya gestiona
+     * todo (el admin) usa las pantallas del equipo, salvo que también sea artista.
+     */
+    public function usesArtistScreen(string $own, string $all): bool
+    {
+        return $this->can($own) && ($this->artist !== null || ! $this->can($all));
     }
 
     /** Usuarios activos cuyo rol tiene el permiso (por ejemplo, para avisos por correo). */

@@ -8,6 +8,7 @@ use App\Models\Order;
 use App\Models\User;
 use App\Notifications\NewOrder;
 use App\Notifications\OrderReceived;
+use App\Notifications\PanelNotice;
 use App\Support\Checkout;
 use App\Support\Permisos;
 use Illuminate\Http\JsonResponse;
@@ -73,6 +74,8 @@ class OrderController extends Controller
         try {
             Notification::route('mail', [$order->buyer_email => $order->buyer_name])->notify(new OrderReceived($order));
             Notification::send(User::withPermission(Permisos::PEDIDOS)->get(), new NewOrder($order));
+            PanelNotice::toArtist($artwork->artist?->user, "¿Sigue disponible «{$artwork->title}»?",
+                "Tenemos un comprador para «{$artwork->title}». Confirma en tu panel si la obra sigue disponible.", '/panel/confirmar-disponibilidad');
         } catch (Throwable $e) {
             report($e);
         }

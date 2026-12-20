@@ -71,6 +71,14 @@ class ArtworkImagesRelationManager extends RelationManager
                 IconColumn::make('is_primary')
                     ->label('Principal')
                     ->boolean(),
+                TextColumn::make('artist_approval')
+                    ->label('Visto bueno del artista')
+                    ->badge()
+                    ->getStateUsing(fn (ArtworkImage $record) => $record->artist_approval ?? 'pendiente')
+                    ->formatStateUsing(fn (string $state) => [ArtworkImage::APPROVED => 'Aprobada', ArtworkImage::NEEDS_FIX => 'Pide corrección'][$state] ?? 'Sin respuesta')
+                    ->color(fn (string $state) => [ArtworkImage::APPROVED => 'success', ArtworkImage::NEEDS_FIX => 'warning'][$state] ?? 'gray')
+                    ->description(fn (ArtworkImage $record) => $record->artist_note)
+                    ->wrap(),
             ])
             ->headerActions([
                 CreateAction::make()

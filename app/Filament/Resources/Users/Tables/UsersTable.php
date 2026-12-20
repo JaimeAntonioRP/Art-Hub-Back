@@ -4,7 +4,10 @@ namespace App\Filament\Resources\Users\Tables;
 
 use App\Models\Role;
 use App\Models\User;
+use Filament\Actions\Action;
 use Filament\Actions\EditAction;
+use Filament\Forms\Components\TextInput;
+use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Columns\ToggleColumn;
 use Filament\Tables\Filters\SelectFilter;
@@ -52,6 +55,21 @@ class UsersTable
                     ->falseLabel('Desactivadas'),
             ])
             ->recordActions([
+                // Cada persona crea su contraseña: nadie del equipo la conoce ni la envía por chat.
+                Action::make('accessLink')
+                    ->label('Enlace de acceso')
+                    ->icon(Heroicon::OutlinedKey)
+                    ->color('gray')
+                    ->visible(fn (User $record) => $record->is_active && (! $record->isAdmin() || auth()->user()->isAdmin()))
+                    ->modalHeading(fn (User $record) => "Enlace de acceso de {$record->name}")
+                    ->modalDescription('Cópialo y envíaselo solo a esa persona: con él crea su contraseña. Vale una hora y un solo uso. Si abres esta ventana otra vez, el anterior deja de servir.')
+                    ->fillForm(fn (User $record) => ['email' => $record->email, 'link' => $record->passwordLink()])
+                    ->schema([
+                        TextInput::make('email')->label('Correo con el que ingresa')->readOnly()->copyable(),
+                        TextInput::make('link')->label('Enlace')->readOnly()->copyable(),
+                    ])
+                    ->modalSubmitAction(false)
+                    ->modalCancelActionLabel('Cerrar'),
                 EditAction::make(),
             ]);
     }

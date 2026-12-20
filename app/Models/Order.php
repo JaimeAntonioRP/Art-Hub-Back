@@ -3,7 +3,9 @@
 namespace App\Models;
 
 use App\Notifications\OrderStatusChanged;
+use App\Notifications\PanelNotice;
 use App\Support\Paises;
+use App\Support\Permisos;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -41,6 +43,15 @@ class Order extends Model
         self::STATUS_ENVIADO   => [self::STATUS_ENTREGADO],
     ];
 
+    /** Respuesta del artista a «¿sigue disponible?» (vacío: todavía no responde). */
+    public const ANSWER_YES = 'disponible';
+    public const ANSWER_NO = 'no_disponible';
+
+    public const ANSWER_LABELS = [
+        self::ANSWER_YES => 'Sí, sigue disponible',
+        self::ANSWER_NO  => 'Ya no está disponible',
+    ];
+
     protected $fillable = [
         'artwork_id', 'user_id', 'buyer_name', 'buyer_email', 'buyer_phone', 'country', 'city', 'message',
         'presentation', 'extras', 'currency', 'base_price', 'options_price', 'total', 'status', 'admin_notes',
@@ -56,6 +67,7 @@ class Order extends Model
             'total' => 'decimal:2',
             'paid_at' => 'datetime',
             'shipped_at' => 'datetime',
+            'artist_answered_at' => 'datetime',
         ];
     }
 
@@ -122,6 +134,31 @@ class Order extends Model
     public function canTransitionTo(string $status): bool
     {
         return in_array($status, self::TRANSITIONS[$this->status] ?? [], true);
+    }
+
+    /** Pedidos en los que el artista todavía puede decir si la obra sigue disponible. */
+    public function scopeForArtist(Builder $query, ?Artist $artist): Builder
+    {
+        return $query->whereIn('status', [self::STATUS_PENDIENTE, self::STATUS_PAGADO])
+            ->whereHas('artwork', fn (Builder $q) => $q->where('artist_id', $artist?->id ?? 0));
+    }
+
+    /**
+     * Respuesta del artista. Si la obra ya no está, deja de ofrecerse en el catálogo; el pedido
+     * no se cancela solo: el equipo habla antes con el comprador.
+     */
+    public function answerAvailability(string $answer): void
+    {
+        DB::transaction(function () use ($answer) {
+            $this->forceFill(['artist_answer' => $answer, 'artist_answered_at' => now()])->save();
+            if ($answer === self::ANSWER_NO && $this->artwork->availability === 'disponible') {
+                $this->artwork->update(['availability' => 'no_venta']);
+            }
+        });
+
+        $label = self::ANSWER_LABELS[$answer];
+        PanelNotice::toTeam(Permisos::PEDIDOS, "{$this->code}: {$label}",
+            "{$this->artwork->artist_name} respondió sobre «{$this->artwork->title}»: {$label}.", "/panel/pedidos/{$this->id}");
     }
 
     /**

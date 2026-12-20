@@ -46,6 +46,18 @@ class Artist extends Model
     /** Estados en los que el administrador debe dejar un motivo. */
     private const NEEDS_NOTE = ['observado', 'rechazado'];
 
+    /** Usos de imagen que el artista autoriza uno por uno. Lo que no marca, no está autorizado. */
+    public const IMAGE_USES = [
+        'web'        => 'Catálogo web',
+        'redes'      => 'Redes sociales',
+        'impresos'   => 'Material impreso y ferias',
+        'publicidad' => 'Publicidad pagada',
+        'prensa'     => 'Prensa',
+    ];
+
+    /** Datos del perfil que no salen en la API pública. */
+    public const PRIVATE_FIELDS = ['user_id', 'contact_email', 'contact_phone', 'image_uses', 'image_uses_at'];
+
     protected $fillable = [
         'user_id',
         'artist_category_id',
@@ -66,6 +78,8 @@ class Artist extends Model
         'profile_image_url',
         'featured',
         'status',
+        'image_uses',
+        'image_uses_at',
     ];
 
     protected $attributes = [
@@ -82,6 +96,8 @@ class Artist extends Model
             'death_year'   => 'integer',
             'techniques'   => 'array',
             'social_links' => 'array',
+            'image_uses'   => 'array',
+            'image_uses_at' => 'datetime',
         ];
     }
 

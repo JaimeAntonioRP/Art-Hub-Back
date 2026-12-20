@@ -3,6 +3,7 @@
 namespace App\Filament\Actions;
 
 use App\Models\Artwork;
+use App\Models\ArtworkImage;
 use App\Support\Permisos;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Textarea;
@@ -32,7 +33,15 @@ final class ArtworkReviewActions
                 ->requiresConfirmation(),
             self::make('publish', Artwork::STATUS_PUBLICADO, 'Publicar', 'Obra publicada', 'success', Heroicon::OutlinedGlobeAlt)
                 ->requiresConfirmation()
-                ->modalDescription('La obra aparecerá en el catálogo público.'),
+                ->modalDescription(function (Artwork $record) {
+                    $waiting = $record->artist?->user_id
+                        ? $record->images()->where(fn ($q) => $q->whereNull('artist_approval')->orWhere('artist_approval', ArtworkImage::NEEDS_FIX))->count()
+                        : 0;
+
+                    return 'La obra aparecerá en el catálogo público.'.($waiting
+                        ? " Atención: falta el visto bueno del artista en {$waiting} ".($waiting === 1 ? 'imagen.' : 'imágenes.')
+                        : '');
+                }),
             self::make('observe', Artwork::STATUS_OBSERVADO, 'Observar', 'Observación enviada al artista', 'warning', Heroicon::OutlinedChatBubbleLeftEllipsis)
                 ->schema([self::noteField('Qué debe corregir el artista')]),
             self::make('reject', Artwork::STATUS_RECHAZADO, 'Rechazar', 'Obra rechazada', 'danger', Heroicon::OutlinedXCircle)

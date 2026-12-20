@@ -3,6 +3,7 @@
 namespace App\Filament\Schemas;
 
 use App\Support\Permisos;
+use App\Support\PurchaseSettings;
 use App\Models\Artwork;
 use App\Models\CommercialRequest;
 use App\Models\Sale;
@@ -49,6 +50,7 @@ class SaleFields
                     'party_name'  => $from?->name,
                     'party_email' => $from?->email,
                     'party_phone' => $from?->phone,
+                    'commission_percent' => PurchaseSettings::get('compras_comision'),
                 ];
             })
             ->schema(fn () => self::fields($artwork()))
@@ -112,6 +114,14 @@ class SaleFields
                     ->options(array_combine(Artwork::CURRENCIES, Artwork::CURRENCIES))
                     ->required(fn (Get $get) => $get('type') !== Sale::TYPE_TRANSFERENCIA)
                     ->visible(fn (Get $get) => $get('type') !== Sale::TYPE_TRANSFERENCIA),
+                TextInput::make('commission_percent')
+                    ->label('Comisión de ArtHub')
+                    ->suffix('%')
+                    ->numeric()
+                    ->minValue(0)
+                    ->maxValue(100)
+                    ->helperText('El artista ve la comisión y lo que le corresponde. Vacío: «Por acordar».')
+                    ->visible(fn (Get $get) => $get('type') === Sale::TYPE_VENTA),
             ]),
             Textarea::make('notes')
                 ->label('Notas internas')

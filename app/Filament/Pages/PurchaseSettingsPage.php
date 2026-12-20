@@ -9,6 +9,7 @@ use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Forms\Components\CheckboxList;
 use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
@@ -65,6 +66,17 @@ class PurchaseSettingsPage extends Page
                             ->columns(4)
                             ->bulkToggleable()
                             ->required(),
+                    ]),
+                Section::make('Comisión de ArtHub')
+                    ->description('Se propone al registrar cada venta, donde se puede cambiar. Con ella el artista ve cuánto le corresponde.')
+                    ->schema([
+                        TextInput::make('compras_comision')
+                            ->label('Porcentaje por venta')
+                            ->suffix('%')
+                            ->numeric()
+                            ->minValue(0)
+                            ->maxValue(100)
+                            ->helperText('Déjalo vacío mientras no esté acordado: el artista verá «Por acordar».'),
                     ]),
                 Section::make('Textos para el comprador')
                     ->schema([

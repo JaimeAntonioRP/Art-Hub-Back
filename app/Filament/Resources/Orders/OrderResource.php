@@ -73,6 +73,10 @@ class OrderResource extends Resource
                     ->state(fn (Order $record) => collect($record->extras ?? [])->map(fn (array $e) => "{$e['group']}: {$e['choice']}"
                         .((float) $e['price'] > 0 ? ' (+ '.$record->money($e['price']).')' : ''))->all()),
                 TextEntry::make('total')->label('Total sin envío')->state(fn (Order $r) => $r->money($r->total))->weight('bold')->size('lg'),
+                TextEntry::make('artist_answer')->label('¿Sigue disponible? (artista)')->badge()
+                    ->getStateUsing(fn (Order $r) => $r->artist_answer ?? 'pendiente')
+                    ->formatStateUsing(fn (string $state) => Order::ANSWER_LABELS[$state] ?? 'Sin respuesta')
+                    ->color(fn (string $state) => [Order::ANSWER_YES => 'success', Order::ANSWER_NO => 'danger'][$state] ?? 'gray'),
                 TextEntry::make('message')->label('Mensaje del comprador')->placeholder('Sin mensaje')->columnSpanFull(),
             ]),
             Section::make('Comprador')->columnSpan(1)->schema([
