@@ -261,7 +261,7 @@ class Artwork extends Model
     public function toCard(): array
     {
         return [
-            ...$this->only(['id', 'code', 'title', 'technique', 'year', 'year_circa', 'price', 'currency', 'show_price', 'availability', 'is_sample', 'model_3d_url']),
+            ...$this->only(['id', 'code', 'title', 'technique', 'support', 'year', 'year_circa', 'price', 'currency', 'show_price', 'availability', 'is_sample', 'model_3d_url']),
             'artist_name' => $this->artist_name,
             'artist_slug' => $this->artist?->slug,
             'artist_category' => $this->artist?->category?->toPublic(),

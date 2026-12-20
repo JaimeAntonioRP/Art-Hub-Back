@@ -56,7 +56,7 @@ class CatalogTest extends TestCase
         $luis = $this->artist('Luis Huamán');
         $this->published($ana, ['title' => 'Apu dorado', 'technique' => 'Óleo', 'price' => 3000]);
         $this->published($ana, ['title' => 'Niebla', 'technique' => 'Acuarela', 'price' => 800, 'availability' => 'vendida']);
-        $this->published($luis, ['title' => 'Mercado', 'technique' => 'Óleo', 'price' => 5000]);
+        $this->published($luis, ['title' => 'Mercado', 'technique' => 'Óleo', 'support' => 'Lienzo', 'price' => 5000]);
         $this->published($luis, ['title' => 'Sin precio', 'technique' => 'Óleo', 'price' => 9000, 'show_price' => false]);
         Artwork::create(['artist_id' => $luis->id, 'title' => 'Borrador oculto', 'technique' => 'Grabado']);
 
@@ -70,7 +70,8 @@ class CatalogTest extends TestCase
 
         $this->getJson('/api/artworks?artist=ana-mamani')->assertJsonPath('meta.total', 2);
         $this->getJson('/api/artworks?technique=Óleo&availability=disponible')->assertJsonPath('meta.total', 3);
-        $this->getJson('/api/artworks?q=merc')->assertJsonCount(1, 'data')->assertJsonPath('data.0.title', 'Mercado');
+        $this->getJson('/api/artworks?q=merc')->assertJsonCount(1, 'data')->assertJsonPath('data.0.title', 'Mercado')
+            ->assertJsonPath('data.0.support', 'Lienzo'); // la tarjeta muestra el material: «Óleo sobre lienzo»
         $this->getJson('/api/artworks?q=huam')->assertJsonPath('meta.total', 2); // también busca por artista
 
         // Un filtro de precio deja fuera las obras sin precio visible.

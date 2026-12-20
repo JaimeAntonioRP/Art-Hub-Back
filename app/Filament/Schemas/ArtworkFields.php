@@ -54,10 +54,12 @@ final class ArtworkFields
                     TextInput::make('technique')
                         ->label('Técnica')
                         ->placeholder('Óleo')
+                        ->helperText('Junto con el soporte forma el material que se ve en la tarjeta: «Óleo sobre lienzo».')
                         ->maxLength(255),
                     TextInput::make('support')
                         ->label('Soporte')
                         ->placeholder('Lienzo')
+                        ->helperText('Lienzo, papel, madera, cuero…')
                         ->maxLength(255),
                 ]),
             Section::make('Medidas')
