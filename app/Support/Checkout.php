@@ -47,9 +47,7 @@ final class Checkout
             'currency' => $currency,
             'base_price' => (float) $artwork->price,
             'options' => $options->map(fn (PurchaseOption $o) => [
-                'id' => $o->id,
-                'name' => $o->name,
-                'description' => $o->description,
+                ...$o->toFrame(),
                 'price' => $o->priceIn($currency),
                 'ships_international' => $o->ships_international,
                 'is_default' => $o->is_default,
@@ -69,6 +67,21 @@ final class Checkout
                 'shipping' => PurchaseSettings::get('compras_envio'),
             ],
         ];
+    }
+
+    /**
+     * Acabados para probar sobre la foto cuando la obra no se compra directo (de muestra,
+     * reservada, sin precio…). Sin precios. Null si la obra se compra: ahí se usa la oferta.
+     */
+    public static function framePreview(Artwork $artwork): ?array
+    {
+        if (self::offer($artwork) !== null) {
+            return null;
+        }
+
+        return PurchaseOption::where('show_in_preview', true)->orderBy('sort')->orderBy('id')->get()
+            ->filter(fn (PurchaseOption $o) => $o->fitsSupport($artwork->support))
+            ->map->toFrame()->values()->all();
     }
 
     /**

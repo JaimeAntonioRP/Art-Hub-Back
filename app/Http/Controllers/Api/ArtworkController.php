@@ -116,6 +116,7 @@ class ArtworkController extends Controller
                 : null,
             // Compra con opciones (presentación, marco, envío); null si la obra no se compra directo.
             'purchase' => Checkout::offer($artwork),
+            'frame_preview' => Checkout::framePreview($artwork),
             'ar_qr_url' => $artwork->status === Artwork::STATUS_PUBLICADO
                 ? url("/api/artworks/{$artwork->id}/ar-qr.png")
                 : null,

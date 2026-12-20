@@ -33,6 +33,8 @@ class OrderTest extends TestCase
 
         Notification::fake();
         Filament::setCurrentPanel('panel');
+        // «Enmarcada» ya no se vende por defecto, pero sus extras (madera, acabado…) siguen funcionando.
+        PurchaseOption::where('name', 'Enmarcada')->update(['is_active' => true]);
     }
 
     private function artwork(array $attrs = []): Artwork
@@ -65,7 +67,7 @@ class OrderTest extends TestCase
         $offer = $this->getJson('/api/artworks/'.$this->artwork()->id)->assertOk()->json('purchase');
 
         $this->assertSame('PEN', $offer['currency']);
-        $this->assertSame(['Enrollada en tubo', 'Con bastidor', 'Enmarcada'], array_column($offer['options'], 'name')); // passepartout: solo papel
+        $this->assertSame(['Enrollada en tubo', 'Bastidor profundo', 'Enmarcada'], array_column($offer['options'], 'name')); // passepartout: solo papel
         $this->assertEquals(110, collect($offer['options'])->firstWhere('name', 'Enmarcada')['price']);
         $this->assertSame(['Madera', 'Acabado', 'Protección'], array_column(collect($offer['options'])->firstWhere('name', 'Enmarcada')['extras'], 'name'));
         $this->assertSame('PE', $offer['countries'][0]['code']);

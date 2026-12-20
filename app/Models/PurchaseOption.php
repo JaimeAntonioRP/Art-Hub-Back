@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\Disks;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
@@ -13,8 +14,19 @@ use Illuminate\Support\Str;
  */
 class PurchaseOption extends Model
 {
+    /** Estilos que el sitio sabe dibujar en la vista previa (components/catalog/frames.css). */
+    public const FRAME_STYLES = [
+        'tubo' => 'Sin marco (enrollada en tubo)',
+        'bastidor' => 'Bastidor profundo',
+        'flotante' => 'Flotante',
+        'filete' => 'Filete blanco con café',
+        'nogal' => 'Nogal',
+        'dorado' => 'Dorado cusqueño',
+        'textil' => 'Textil andino',
+    ];
+
     protected $fillable = [
-        'name', 'description', 'price_pen', 'price_usd', 'ships_international',
+        'name', 'description', 'frame_style', 'image', 'show_in_preview', 'price_pen', 'price_usd', 'ships_international',
         'supports', 'extras', 'is_default', 'is_active', 'sort',
     ];
 
@@ -28,12 +40,28 @@ class PurchaseOption extends Model
             'extras' => 'array',
             'is_default' => 'boolean',
             'is_active' => 'boolean',
+            'show_in_preview' => 'boolean',
         ];
     }
 
     public function scopeActive(Builder $query): Builder
     {
         return $query->where('is_active', true)->orderBy('sort')->orderBy('id');
+    }
+
+    /** Un marco o bastidor sin precio saldría como «Incluido»: no se puede poner a la venta. */
+    public static function lacksPrice(?string $frameStyle, mixed $pricePen, mixed $priceUsd): bool
+    {
+        return filled($frameStyle) && $frameStyle !== 'tubo' && ((float) $pricePen <= 0 || (float) $priceUsd <= 0);
+    }
+
+    /** Lo que el sitio necesita para dibujar la opción en «Elegir marco». */
+    public function toFrame(): array
+    {
+        return [
+            ...$this->only(['id', 'name', 'description', 'frame_style']),
+            'image_url' => Disks::mediaUrl($this->image),
+        ];
     }
 
     /** Adicional en la moneda de la obra. */
