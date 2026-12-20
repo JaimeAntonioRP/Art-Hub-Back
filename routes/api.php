@@ -5,6 +5,7 @@ use App\Http\Controllers\Api\ArtistController;
 use App\Http\Controllers\Api\ArtworkController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\CertificateController;
+use App\Http\Controllers\Api\CollectionController;
 use App\Http\Controllers\Api\CommercialRequestController;
 use App\Http\Controllers\Api\OrderController;
 use App\Http\Controllers\Api\ContentController;
@@ -30,6 +31,8 @@ Route::get('/orders/{token}', [OrderController::class, 'show'])->middleware('thr
 
 Route::get('/artists', [ArtistController::class, 'index']);
 Route::get('/artists/{slug}', [ArtistController::class, 'show']);
+
+Route::get('/collections', [CollectionController::class, 'index']);
 
 Route::get('/settings', [SettingController::class, 'index']);
 Route::get('/site', [ContentController::class, 'site']);

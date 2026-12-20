@@ -90,6 +90,11 @@ class SiteContentSeeder extends Seeder
                         'primary_label' => 'Ver colección', 'primary_url' => '/obras',
                         'secondary_label' => 'Cómo comprar', 'secondary_url' => '/como-funciona',
                     ]),
+                    $this->block('collections', [
+                        'eyebrow' => 'Colecciones de autor',
+                        'title' => 'Elige por la trayectoria del artista',
+                        'intro' => 'Obra única de artistas del Cusco, con código ArtHub y registro de procedencia. El artista conserva cada obra hasta que se vende.',
+                    ]),
                     $this->block('featured_artworks', [
                         'eyebrow' => 'Colección',
                         'title' => 'Obras disponibles',

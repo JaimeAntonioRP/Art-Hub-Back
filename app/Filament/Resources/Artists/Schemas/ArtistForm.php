@@ -32,10 +32,10 @@ class ArtistForm
                             ->placeholder('Sin cuenta (perfil cargado por ArtHub)')
                             ->hiddenOn('create'),
                         Select::make('artist_category_id')
-                            ->label('Categoría')
+                            ->label('Colección')
                             ->relationship('category', 'name', fn ($query) => $query->orderBy('sort'))
-                            ->placeholder('Sin categoría')
-                            ->helperText('Se edita en «Categorías de artistas».')
+                            ->placeholder('Sin colección')
+                            ->helperText('Se edita en «Colecciones de autor».')
                             ->preload(),
                         Toggle::make('featured')
                             ->label('Destacado en el sitio'),

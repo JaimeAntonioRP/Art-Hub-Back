@@ -2,6 +2,7 @@
 
 namespace App\Filament\Schemas;
 
+use App\Models\ArtistCategory;
 use App\Models\Artwork;
 use App\Support\Disks;
 use Filament\Forms\Components\Builder\Block;
@@ -119,6 +120,15 @@ final class PageBlocks
                     Select::make('image_side')->label('Imagen a la')->options(['left' => 'Izquierda', 'right' => 'Derecha'])->default('right'),
                     ...self::buttons(withSecondary: false),
                 ]),
+            Block::make('collections')
+                ->label('Colecciones de autor')
+                ->icon(Heroicon::OutlinedSwatch)
+                ->schema([
+                    TextInput::make('eyebrow')->label('Antetítulo'),
+                    TextInput::make('title')->label('Título'),
+                    Textarea::make('intro')->label('Introducción')->rows(2)
+                        ->helperText('Las colecciones se editan en «Colecciones de autor».'),
+                ]),
             Block::make('featured_artworks')
                 ->label('Obras destacadas')
                 ->icon(Heroicon::OutlinedRectangleGroup)
@@ -199,6 +209,10 @@ final class PageBlocks
 
                 if ($block['type'] === 'featured_artworks' || ($block['type'] === 'hero' && ! empty($data['show_featured_artwork']))) {
                     $data['artworks'] = self::featuredArtworks($block['type'] === 'hero' ? 1 : (int) ($data['limit'] ?? 6));
+                }
+
+                if ($block['type'] === 'collections') {
+                    $data['collections'] = ArtistCategory::forSite();
                 }
 
                 return ['type' => $block['type'], 'data' => $data];

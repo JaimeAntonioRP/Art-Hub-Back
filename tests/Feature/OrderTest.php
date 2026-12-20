@@ -184,10 +184,10 @@ class OrderTest extends TestCase
 
         // La categoría del artista sale en el catálogo y lo filtra.
         $artwork = $this->artwork();
-        $artwork->artist->update(['artist_category_id' => ArtistCategory::where('slug', 'consagrado')->value('id')]);
-        $this->getJson('/api/artworks?category=consagrado')->assertOk()
-            ->assertJsonPath('data.0.artist_category.name', 'Consagrado')
-            ->assertJsonPath('facets.categories.0.slug', 'consagrado');
-        $this->getJson('/api/artworks?category=emergente')->assertOk()->assertJsonCount(0, 'data');
+        $artwork->artist->update(['artist_category_id' => ArtistCategory::where('slug', 'grandes-maestros')->value('id')]);
+        $this->getJson('/api/artworks?category=grandes-maestros')->assertOk()
+            ->assertJsonPath('data.0.artist_category.name', 'Grandes maestros')
+            ->assertJsonPath('facets.categories.0.slug', 'grandes-maestros');
+        $this->getJson('/api/artworks?category=nuevos-talentos')->assertOk()->assertJsonCount(0, 'data');
     }
 }

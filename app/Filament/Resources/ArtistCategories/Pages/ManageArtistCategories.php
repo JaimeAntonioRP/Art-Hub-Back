@@ -12,6 +12,6 @@ class ManageArtistCategories extends ManageRecords
 
     protected function getHeaderActions(): array
     {
-        return [CreateAction::make()->label('Nueva categoría')];
+        return [CreateAction::make()->label('Nueva colección')];
     }
 }
