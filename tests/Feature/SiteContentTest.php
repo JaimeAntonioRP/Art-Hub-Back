@@ -71,7 +71,7 @@ class SiteContentTest extends TestCase
     public function test_page_endpoint_resolves_images_and_featured_artworks(): void
     {
         $artist = Artist::create(['name' => 'Rosa', 'slug' => 'rosa', 'status' => 'aprobado']);
-        $published = Artwork::create(['artist_id' => $artist->id, 'title' => 'Publicada', 'status' => 'publicado', 'image_url' => '/obras/p.jpg']);
+        $published = Artwork::create(['artist_id' => $artist->id, 'title' => 'Publicada', 'status' => 'publicado', 'technique' => 'Óleo', 'support' => 'Lienzo', 'image_url' => '/obras/p.jpg']);
         Artwork::create(['artist_id' => $artist->id, 'title' => 'Borrador']);
         Page::create(['slug' => 'inicio', 'title' => 'Inicio', 'blocks' => [
             ['type' => 'hero', 'data' => ['title' => 'Hola', 'image' => 'sitio/portada.jpg', 'image_url' => '/vieja.jpg']],
@@ -85,6 +85,7 @@ class SiteContentTest extends TestCase
             ->assertJsonMissingPath('blocks.0.data.image')
             ->assertJsonCount(1, 'blocks.1.data.artworks')
             ->assertJsonPath('blocks.1.data.artworks.0.title', $published->title)
+            ->assertJsonPath('blocks.1.data.artworks.0.support', 'Lienzo')
             ->assertJsonPath('blocks.2.data.members.0.photo_url', '/equipo/ana.png');
     }
 

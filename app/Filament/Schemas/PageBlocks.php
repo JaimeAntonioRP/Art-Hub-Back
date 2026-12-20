@@ -243,10 +243,7 @@ final class PageBlocks
             ->latest('published_at')
             ->limit(max(1, min(12, $limit)))
             ->get()
-            ->map(fn (Artwork $a) => $a->only([
-                'id', 'code', 'title', 'artist_name', 'image_url', 'technique', 'year', 'dimensions',
-                'price', 'currency', 'show_price', 'availability', 'model_3d_url',
-            ]))
+            ->map(fn (Artwork $a) => $a->toCard()) // la misma tarjeta que el catálogo
             ->all();
     }
 
