@@ -148,6 +148,13 @@ cd /var/www/arthub-front && ./deploy/deploy.sh    # después el sitio (compila y
 - [ ] **Páginas `/registro`, `/recuperar` y `/restablecer` con el estilo limpio** del sitio. El login `/ingresar` ya lo tiene.
 - [ ] **Manual básico de uso** (admin y artista) y **guía de despliegue**.
 
+- [x] **Asistente del sitio (chatbot de reglas)**, publicado en producción el 21/12/2026.
+  - Botón «¿Te ayudo?» en todas las páginas públicas (`components/assistant/`). Corre en el navegador del visitante, sin IA externa ni costo.
+  - Busca obras disponibles por técnica, artista, categoría o presupuesto («óleo hasta 2000»), y responde dudas frecuentes (compra, certificado, verificar, ver en mi pared, envío, marcos, cuentas).
+  - Para hablar con una persona, muestra el correo y el teléfono de los Ajustes del sitio.
+  - Carga del VPS: el panel se descarga recién al primer clic. Hace una consulta a `GET /api/artworks` por búsqueda (3 resultados), con caché y una pausa de 2 s entre llamadas. Las técnicas y artistas se piden una vez por visita.
+  - Opcional: limitar `GET /api/artworks` con `throttle:60,1` en el backend.
+
 ## 6. Cierre
 
 - [ ] Firmar la **aceptación de la Etapa 1** (semanas 0–4).
